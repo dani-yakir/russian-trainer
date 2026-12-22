@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Russian form trainer</title>
+<meta name="claude:search" content="A drill game for Russian grammar and stress: conjugation and declension drills where you produce a requested form or name its case, person and tense, plus finding the dictionary form, telling perfective from imperfective, a chapter-by-chapter vocabulary review for a book you are reading, translate, match aspect pairs, and tap the stressed vowel. Choose word types, a frequency range, or the vocabulary of classic Russian novels and plays, then answer by multiple choice or typing. Styled like an old Russian book edition: cloth-bound title page with gold rules, a contents page of games, serif type and grammar-book tables, with tappable vowels, in the spirit of WaniKani or exam stress trainers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Prata&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3ead6,#1b1712);--paper:light-dark(#f8f1e1,#231e17);--ink:light-dark(#2b2118,#ebe0c8);--muted:light-dark(#6e5d4a,#b0a088);
+--cloth:light-dark(#21392d,#162a20);--gold:#c8a456;--red:light-dark(#962a22,#e0796c);--blue:var(--ink);--soft:light-dark(#ebe0c8,#2b251d);
+--line:light-dark(#c9b896,#4d4232);--card:var(--paper);
+--ok:light-dark(#2f5b34,#8fc48f);--okbg:light-dark(#e3e6c9,#24311f);
+--bad:var(--red);--badbg:light-dark(#f1d9c8,#3d2119);
+--miss:light-dark(#8a5d12,#e0b45c);--missbg:light-dark(#f2e2b8,#3a2e15)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg) radial-gradient(ellipse at 50% 30%,transparent 55%,light-dark(#e2d3b2,#100d0a) 130%) fixed;color:var(--ink);font:18px/1.5 "Old Standard TT",Georgia,"Times New Roman",serif;overflow-x:clip}
+h1,h2,.disp{font-family:Prata,"Old Standard TT",Georgia,serif;font-weight:400}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+header{background:var(--cloth);color:var(--gold);padding:clamp(22px,4vw,40px) max(5vw,16px);text-align:center;box-shadow:inset 0 0 90px #0007}
+.plate{max-width:760px;margin:0 auto;border:1.5px solid var(--gold);outline:1.5px solid var(--gold);outline-offset:5px;padding:clamp(18px,3vw,30px) 16px}
+header .orn{display:block;width:min(260px,70%);height:22px;margin:0 auto}
+header h1{margin:12px 0 4px;font-size:clamp(32px,6vw,52px);line-height:1.05;letter-spacing:.02em}
+header .h1en{font-style:italic;font-size:19px;margin:0}
+header p{margin:12px auto 12px;max-width:52ch;color:#d9c9a0;font-size:16px}
+main{max-width:860px;margin:0 auto;padding:28px 16px 70px}
+h2{font-size:24px;margin:36px 0 10px;text-align:center}
+h2::after{content:"";display:block;width:90px;height:7px;margin:8px auto 0;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat,radial-gradient(circle,var(--red) 2.5px,transparent 3px) center/7px 7px no-repeat}
+#setTitle::after,#done h2:first-child::after{margin-inline:auto}
+.modes{display:block;border-top:1px solid var(--line)}
+.mode{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 4px;min-height:44px}
+.mode:hover .tt,.mode:focus-visible .tt{color:var(--red)}
+.mode .top{display:flex;align-items:baseline;gap:8px}
+.mode .num{font-family:Prata,serif;color:var(--red);min-width:2.2em;font-size:17px}
+.mode .tt{font-family:Prata,serif;font-size:22px}
+.mode .tt .saved{font-family:"Old Standard TT",serif;font-size:15px;font-style:italic;color:var(--red,#962a22)}
+.mode .lead{flex:1;border-bottom:2px dotted var(--line);transform:translateY(-5px);min-width:20px}
+.mode b{font-weight:400;font-style:italic;font-size:18px}
+.mode .ru{display:block;padding-inline-start:calc(2.2em + 8px);color:var(--muted);font-size:17px;margin-top:2px}
+.mode span.d{display:block;padding-inline-start:calc(2.2em + 8px);color:var(--ink);font-size:16px;opacity:.85}
+.panel{border-top:3px double var(--line);border-bottom:3px double var(--line);padding:16px 2px;display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>label.t{width:100%;font-variant:small-caps;letter-spacing:.04em;font-size:17px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:5px 14px;border-radius:2px;border:1px solid var(--line);background:var(--paper);user-select:none;font-size:17px}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chip[aria-pressed=true] .note{color:inherit;opacity:.75}
+input[type=number]{width:100px;min-height:40px;padding:6px 10px;border-radius:2px;border:1px solid var(--line);background:var(--paper);font-size:17px}
+#patSearch{flex:1 1 260px;max-width:100%;min-height:44px;padding:6px 4px;border:0;border-bottom:1.5px solid var(--ink);background:none;border-radius:0;font-size:19px;-webkit-appearance:none;appearance:none}
+.check{display:flex;gap:10px;align-items:center;min-height:40px}
+.check input{width:20px;height:20px;accent-color:var(--ink)}
+.note{color:var(--muted);font-size:15px}
+p.note{font-style:italic}
+.primary{background:var(--ink);color:var(--paper);border:0;border-radius:2px;min-height:48px;padding:10px 30px;font-size:19px;font-variant:small-caps;letter-spacing:.06em}
+.primary:hover{background:var(--red)}
+.primary:disabled{opacity:.4;cursor:default}
+.ghost{background:none;border:1px solid var(--line);border-radius:2px;min-height:44px;padding:8px 16px;font-size:17px}
+.ghost:hover{border-color:var(--ink)}
+.hintw{margin-top:12px}.sent{font-size:22px;line-height:1.5;margin:10px 0 4px;text-align:center}.sent .gap{display:inline-block;min-width:3.2em;border-bottom:2px solid var(--red);color:var(--red);text-align:center}.sent .filled{font-weight:700;color:var(--ok,#8fc79a)}.src{margin:0 0 10px;font-style:italic}.src.c{text-align:center;margin:0 0 6px}.qlab{margin-top:14px;font-style:normal;font-size:20px}.hintw #hint .note{margin:8px 0 4px}
+
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.bar .grow{flex:1 1 14em;min-width:0;font-family:Prata,serif;text-align:center;font-size:19px}
+.prog{height:3px;border-top:1px solid var(--line);margin-bottom:22px}
+.prog i{display:block;height:3px;margin-top:-2px;background:var(--red);width:0;transition:width .3s}
+.q{background:var(--paper);border:1px solid var(--line);outline:1px solid var(--line);outline-offset:-7px;padding:clamp(22px,5vw,40px);box-shadow:0 1px 0 var(--line),0 12px 30px -18px #0006}
+.ask{color:var(--muted);font-style:italic;font-size:17px;text-align:center}
+.ask b{color:var(--ink);font-style:normal}
+.big{font-family:"Old Standard TT",Georgia,serif;font-size:clamp(36px,8vw,56px);line-height:1.15;margin:8px 0 6px;font-weight:400;overflow-wrap:anywhere;text-align:center}
+.big.en{font-style:italic;font-size:clamp(26px,5.5vw,34px)}
+.q{text-align:center}.q .fb,.q .reveal,.q .next,.q .typ,.q .grids,.q .opts{text-align:start}.q .next{justify-content:center}
+#works.panel{border:0;padding:0}
+.sub{color:var(--muted);font-style:italic}
+.tag{display:inline-block;font-size:15px;padding:0 8px;color:var(--muted);font-style:italic;border-inline-start:1px solid var(--line)}
+.tag:first-child{border:0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin-top:22px}
+.opt{min-height:52px;padding:10px 14px;border-radius:2px;border:1px solid var(--line);background:var(--bg);text-align:start;font-size:21px;display:flex;gap:12px;align-items:center}
+.opt kbd{font:italic 15px "Old Standard TT",serif;color:var(--red)}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad);text-decoration:line-through;text-decoration-color:var(--bad)}
+.opt:disabled{cursor:default}
+.typ{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+.typ input{flex:1 1 220px;min-height:54px;font-size:24px;padding:8px 6px;border:0;border-bottom:1.5px solid var(--ink);background:none;border-radius:0}
+.typ input:focus{outline:0;border-bottom-color:var(--red)}
+.typ input.ok{border-color:var(--ok);color:var(--ok)}
+.typ input.bad{border-color:var(--bad);color:var(--bad)}
+.fb{margin-top:18px;padding:10px 0 10px 16px;font-size:18px;border-inline-start:3px solid}
+.fb.ok{color:var(--ok)}
+.fb.bad{color:var(--bad)}
+.fb b{color:var(--ink);font-size:20px}
+.senses{margin:6px 0 0;padding-inline-start:1.5em;color:var(--ink)}.senses li{margin:2px 0}
+.senses1{margin-top:4px;color:var(--ink)}.senses b,.senses1 b{font-size:inherit;text-decoration:underline;text-decoration-color:var(--red)}
+.stressbox{margin-top:18px;padding:14px 0;border-top:1px solid var(--line);text-align:center}
+.letters{display:flex;flex-wrap:wrap;justify-content:center;gap:0;margin-top:8px;font-family:"Old Standard TT",serif;font-size:clamp(34px,8vw,48px)}
+.letters span{display:inline-flex;align-items:flex-end;justify-content:center;padding:4px 0}
+.letters button{min-width:.8em;min-height:52px;border:0;border-bottom:2px dotted var(--red);background:none;padding:0 2px;font:inherit;color:var(--red);border-radius:0}
+.letters button:hover:not(:disabled){background:var(--soft)}
+.letters button.no{color:var(--muted);border-bottom-color:var(--muted);text-decoration:line-through;opacity:.5}
+.letters button.yes{color:var(--paper);background:var(--ok);border-bottom-color:var(--ok)}
+.letters button:disabled{cursor:default}
+.next{margin-top:20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.reveal{margin-top:20px;border-top:3px double var(--line);padding-top:14px}
+.reveal .lem{font-size:20px}
+.rank{font-style:italic;color:var(--muted);font-size:15px;white-space:nowrap}
+.scroll{overflow-x:auto}
+table.pt{border-collapse:collapse;margin-top:8px;font-size:17px;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.pt th{font-weight:400;font-style:italic;color:var(--muted);text-align:start;padding:4px 12px 4px 2px;font-size:15px;white-space:nowrap}
+.pt thead th{text-align:center;border-bottom:1px solid var(--line)}
+.pt td{padding:5px 10px;min-width:70px;text-align:center;border-bottom:1px dotted var(--line)}
+.pt td.hl{color:var(--red);box-shadow:inset 0 -2px var(--red)}
+.pt td.hit{background:var(--okbg);color:var(--ok)}
+.pt td.miss{background:var(--missbg);color:var(--miss)}
+.pt td.wrong{background:var(--badbg);color:var(--bad);text-decoration:line-through}
+.pt td.na{opacity:.35}
+.pt td.pick{padding:0}
+.chaps{padding-inline-start:14px;border-inline-start:1px solid var(--line)}
+.chg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
+.chgl{font-family:Prata,serif;font-size:14px;color:var(--muted);min-width:7em}
+#bookSel{font:inherit;padding:6px 10px;background:var(--paper);color:var(--ink);border:1px solid var(--line);max-width:100%}
+.pair td.mdl,.pair th.mdl{color:var(--muted);font-style:italic}
+.patd{border-bottom:1px solid var(--line);padding:6px 0}.patd summary{cursor:pointer}
+.chaps .chip{min-width:44px;justify-content:center;font-family:Prata,serif;font-size:15px}
+.pt.gl{border-top:0}.pt.gl td{text-align:start;border-bottom:1px dotted var(--line);padding:5px 10px}
+#gloss h4{margin:16px 0 4px;color:var(--muted);font-weight:400;font-variant:small-caps;letter-spacing:.04em}
+.pt td.pick button{width:100%;min-height:44px;min-width:64px;border:0;background:none;color:var(--muted)}
+.pt td.pick button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.pt td.pick button:disabled{cursor:default}
+.pt h4{margin:0}
+.grids{display:grid;gap:16px;margin-top:16px}
+.grids h4{margin:0 0 2px;font-size:16px;color:var(--muted);font-weight:400;font-variant:small-caps;letter-spacing:.04em}
+.sum{display:flex;gap:36px;flex-wrap:wrap;justify-content:center;margin:12px 0 22px;text-align:center}
+.sum div{font-size:16px;color:var(--muted);font-style:italic}
+.sum b{display:block;font-family:Prata,serif;font-size:46px;color:var(--ink);font-weight:400;font-style:normal}
+.mist{display:grid;gap:0;border-top:1px solid var(--line)}
+.mist div{padding:8px 4px;border-bottom:1px dotted var(--line)}
+.colophon{margin-top:40px;text-align:center}
+.colophon svg{width:120px;height:18px;display:block;margin:0 auto 10px}
+details.sec{margin-top:8px}
+details summary{cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details.sec>summary{text-align:center;padding:4px 0 10px}
+details.sec>summary h2{display:inline-block;margin:24px 0 0}
+details.sec>summary h2::before{content:"";display:inline-block;width:.45em;height:.45em;border-right:1.5px solid var(--red);border-bottom:1.5px solid var(--red);transform:rotate(-45deg);margin-inline-end:.45em;vertical-align:.12em;transition:transform .2s}
+details.sec[open]>summary h2::before{transform:rotate(45deg);vertical-align:.22em}
+.wsum{display:block;font-style:italic;color:var(--muted);font-size:16px;margin-top:4px}
+details.sec[open] .wsum{display:none}
+details.auth,details.sub2{border-bottom:1px dotted var(--line);padding:4px 0}
+details.auth>summary,details.sub2>summary{min-height:44px;display:flex;align-items:center;gap:6px;font-variant:small-caps;letter-spacing:.04em;font-size:17px;color:var(--muted)}
+details.auth>summary::before,details.sub2>summary::before{content:"";width:.4em;height:.4em;border-right:1.5px solid var(--red);border-bottom:1.5px solid var(--red);transform:rotate(-45deg);margin-inline-end:6px;transition:transform .2s;flex:none}
+details.auth[open]>summary::before,details.sub2[open]>summary::before{transform:rotate(45deg)}
+details.auth>.row,#focSec>.row{padding:2px 0 10px}
+#focSec>.row{display:flex;flex-wrap:wrap;gap:6px}#focSec .chip{font-size:15px;min-height:36px;padding:4px 10px;max-width:100%;white-space:normal;text-align:left}
+#focSec>summary .note{font-variant:normal;letter-spacing:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+body:not([data-view=home]) header{padding:10px 16px}
+body:not([data-view=home]) .plate{border:0;outline:0;padding:0}
+body:not([data-view=home]) header .orn,body:not([data-view=home]) header p{display:none}
+body:not([data-view=home]) header h1{font-size:22px;margin:0}
+@media(prefers-reduced-motion:reduce){details summary::before,details summary h2::before{transition:none}}
+.cont{text-align:center;margin:4px 0 6px}.cont:empty{display:none}
+.homs{display:grid;gap:4px;margin-top:4px}.hom{display:grid;grid-template-columns:2em 1fr;align-items:baseline}.hom .hn{font-family:Prata,serif;color:var(--red)}.hom .senses,.hom .senses1{margin-top:0}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body data-view="home">
+<header><div class="plate">
+<svg class="orn" viewBox="0 0 260 22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 11h88M168 11h88"/><path d="M92 11c10-9 20-9 26 0-6 9-16 9-26 0zM168 11c-10-9-20-9-26 0 6 9 16 9 26 0z"/><path d="M118 11c4-7 8-8 12-8s8 1 12 8c-4 7-8 8-12 8s-8-1-12-8z"/></g><circle cx="130" cy="11" r="2.6" fill="currentColor"/><circle cx="4" cy="11" r="2" fill="currentColor"/><circle cx="256" cy="11" r="2" fill="currentColor"/></svg>
+<h1>Упражнения в русской речи</h1>
+<p class="h1en">Russian form trainer</p>
+<p>Cases, conjugations, vocabulary and stress for the 20,000 most common Russian words, or for the words of a classic novel.</p>
+<svg class="orn" viewBox="0 0 260 22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 11h88M168 11h88"/><path d="M92 11c10-9 20-9 26 0-6 9-16 9-26 0zM168 11c-10-9-20-9-26 0 6 9 16 9 26 0z"/><path d="M118 11c4-7 8-8 12-8s8 1 12 8c-4 7-8 8-12 8s-8-1-12-8z"/></g><circle cx="130" cy="11" r="2.6" fill="currentColor"/><circle cx="4" cy="11" r="2" fill="currentColor"/><circle cx="256" cy="11" r="2" fill="currentColor"/></svg>
+</div></header>
+<main>
+
+<section id="home">
+  <div class="cont" id="cont"></div>
+  <details class="sec" id="wordsSec" open>
+  <summary><h2>Слова · Words</h2><span class="wsum" id="wsum"></span></summary>
+  <div class="panel">
+    <div class="row" id="typesRow"><label class="t">Word types</label><span id="types"></span></div>
+    <div class="row"><label class="t">Word source</label><span id="src" class="row"></span></div>
+    <div id="works" class="panel" style="padding:0;background:none"></div>
+    <div id="patPick" hidden>
+      <div class="row"><label class="t" for="patSearch">Find a word's pattern</label><input id="patSearch" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" lang="ru" placeholder="Start typing a noun or verb: читать, девушка…"></div>
+      <div id="patHits" class="row"></div>
+      <div id="patGroups"></div>
+    </div>
+    <details class="sub2" id="rankSec"><summary>Frequency range <span class="note" id="rsum"></span></summary>
+    <div class="row" style="margin-top:10px"><label class="t">Overall rank, written or spoken</label><span id="presets" class="row"></span></div>
+    <div class="row">
+      <label for="from">From rank</label><input type="number" id="from" min="1">
+      <label for="to">to</label><input type="number" id="to" min="1">
+    </div>
+    </details>
+    <label class="check"><input type="checkbox" id="showEn"> Show English meanings in questions</label>
+    <p class="note" id="poolinfo" style="margin:0"></p>
+  </div>
+  </details>
+  <h2>Оглавление · Games</h2>
+  <div class="modes" id="modes"></div>
+  <div class="colophon"><svg  viewBox="0 0 260 22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 11h88M168 11h88"/><path d="M92 11c10-9 20-9 26 0-6 9-16 9-26 0zM168 11c-10-9-20-9-26 0 6 9 16 9 26 0z"/><path d="M118 11c4-7 8-8 12-8s8 1 12 8c-4 7-8 8-12 8s-8-1-12-8z"/></g><circle cx="130" cy="11" r="2.6" fill="currentColor"/><circle cx="4" cy="11" r="2" fill="currentColor"/><circle cx="256" cy="11" r="2" fill="currentColor"/></svg><p class="note">Meanings: English <a href="https://en.wiktionary.org">Wiktionary</a> via <a href="https://kaikki.org">kaikki.org</a> (CC BY-SA 4.0), with <a href="https://en.openrussian.org">OpenRussian.org</a> (CC BY-SA 4.0) where Wiktionary is thin. Forms and stress: OpenRussian, with missing tables from Wiktionary. Close wrong answers: <a href="https://rusvectores.org">RusVectōrēs</a> word vectors (CC BY 4.0). Ranks: each word takes the better of two ranks, from the written Russian National Corpus (Lyashevskaya &amp; Sharoff, 2011) and from film and TV subtitles (OpenSubtitles 2018 via <a href="https://github.com/hermitdave/FrequencyWords">FrequencyWords</a>, CC BY-SA 4.0, lemmatized with pymorphy3). Texts: <a href="https://ru.wikisource.org">Викитека</a>. The number next to each work is how many dictionary words appear in it. № is a word's overall frequency rank.</p><p class="note" id="sync"></p></div>
+</section>
+
+<section id="setup" hidden>
+  <div class="bar"><button class="ghost" id="back1">← Games</button></div>
+  <h2 id="setTitle" style="margin-top:0"></h2>
+  <p class="note" id="setDesc"></p>
+  <div class="panel" id="setPanel"></div>
+  <div class="next"><button class="primary" id="resume" hidden></button><button class="primary" id="start">Start</button><span class="note" id="setPool"></span></div>
+</section>
+
+<section id="game" hidden>
+  <div class="bar"><button class="ghost" id="pause" title="Your progress is kept; continue later from the title page">← Save &amp; leave</button><button class="ghost" id="quit" title="Finish this run and see the results; the saved progress is cleared">✕ End run</button><span class="grow" id="gTitle"></span><span id="gCount" class="note"></span></div>
+  <div class="prog"><i id="gProg"></i></div>
+  <div class="q" id="q"></div>
+</section>
+
+<section id="done" hidden>
+  <h2 style="margin-top:0">Session finished</h2>
+  <div class="sum" id="sum"></div>
+  <div class="next"><button class="primary" id="again">Play again</button><button class="ghost" id="retryMist">Practise mistakes</button><button class="ghost" id="home2">Games</button></div>
+  <h2 id="mistH">Mistakes</h2>
+  <div class="mist" id="mist"></div>
+</section>
+
+</main>
+<script src="data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// English meanings: senses separated by ';', meanings within a sense by ',' (not inside parentheses)
+const splitTop=(s,sep)=>{const o=[];let d=0,c='';for(const ch of s){d+=(ch==='(')-(ch===')');if(ch===sep&&d<=0){o.push(c);c=''}else c+=ch}o.push(c);return o.map(x=>x.trim()).filter(Boolean)};
+const senses=en=>splitTop(en.replace(/‖/g,';'),';').map(x=>splitTop(x,',')).filter(a=>a.length);
+const shortEn=en=>(senses(en)[0]||[en]).slice(0,3).join(', ');
+const ROMAN=['I','II','III','IV','V','VI'];
+// same-sounding words (homonyms) are separate blocks: 'current ‖ threshing floor'
+const enPlain=en=>{const gs=splitTop(en,'‖');return gs.length>1?gs.map((g,i)=>ROMAN[i]+'. '+g).join('  '):en};
+function meaningsHtml(en,hit){
+  const mark=g=>g===hit?`<b>${esc(g)}</b>`:esc(g);
+  const one=e=>{const ss=senses(e);return ss.length>1?`<ol class="senses">${ss.map(a=>`<li>${a.map(mark).join(', ')}</li>`).join('')}</ol>`:`<div class="senses1">${ss[0].map(mark).join(', ')}</div>`};
+  const gs=splitTop(en,'‖');
+  return gs.length>1?`<div class="homs">${gs.map((g,i)=>`<div class="hom"><span class="hn">${ROMAN[i]}</span>${one(g)}</div>`).join('')}</div>`:one(en);
+}
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ACUTE='\u0301', VOWELS='аеёиоуыэюя';
+
+/* ---------- data ---------- */
+const unpack=(lem,s)=>{const m=/^\d+/.exec(s);return m?lem.slice(0,+m[0])+s.slice(m[0].length):s};
+const cells=(lem,arr)=>arr.map(c=>c?c.split('|').map(x=>unpack(lem,x)):[]);
+const W=[];
+DATA.n.forEach(r=>W.push({pos:'n',rank:r[5],lemma:r[0],en:r[1],g:r[2],anim:r[3],f:cells(r[0],r[4]),nr:r[6],pt:r[7]??-1,xc:r[8]?{fam:r[8][0],near:r[8][1],mask:r[8][2],regs:Object.fromEntries(r[8][3])}:null}));
+DATA.v.forEach(r=>W.push({pos:'v',rank:r[5],lemma:r[0],en:r[1],asp:r[2],partner:r[3]?r[3].split('|'):[],f:cells(r[0],r[4]),nr:r[6],pt:r[7]??-1,xc:r[8]?{fam:r[8][0],near:r[8][1],mask:r[8][2],regs:Object.fromEntries(r[8][3])}:null}));
+DATA.a.forEach(r=>W.push({pos:'a',rank:r[3],lemma:r[0],en:r[1],f:cells(r[0],r[2]),nr:r[4]}));
+DATA.o.forEach(r=>W.push({pos:'o',rank:r[2],lemma:r[0],en:r[1],f:[],nr:r[3]}));
+// declension patterns: [Zaliznyak index, model word, nouns among the top 1000]; nouns carry pt = pattern number
+// noun and verb patterns; PAT and XF are the ones of the part of speech chosen in the pattern game
+const PATS={n:(DATA.pat||[]).map(([z,mi,n],i)=>({i,z,m:W[mi],n})),v:(DATA.vpat||[]).map(([z,mi,n],i)=>({i,z,m:W[mi],n}))};
+const XFS={n:(DATA.xf||[]).map(([t,n],i)=>({i,t,n})),v:(DATA.vxf||[]).map(([t,n],i)=>({i,t,n}))};
+const ppos=()=>S.ppos==='v'?'v':'n';
+Object.defineProperty(globalThis,'PAT',{get:()=>PATS[ppos()]});
+Object.defineProperty(globalThis,'XF',{get:()=>XFS[ppos()]});
+const KEYC=w=>w.pos==='v'?[0,1,7]:[1,6,7];  // principal parts: я, ты, она (прош.) / род. ед., им. мн., род. мн.
+const KEYN=()=>ppos()==='v'?'я, ты, она — прош.':'род. ед., им. мн., род. мн.';
+const isExc=()=>mode==='pattern'&&S.npat==='x';
+const npatN=()=>S.npat==='x'?PAT.length:Math.min(+S.npat||PAT.length,PAT.length);
+const xCells=w=>[...Array(12).keys()].filter(i=>w.xc.mask>>i&1);
+// the patterns most easily confused with x: same gender and last letter, then same gender
+function closePats(me,n=3){const last=s=>loose(s).slice(me.m.pos==='v'?-3:-1),others=PAT.slice(0,npatN()).filter(x=>x!==me);
+  const ds=[];for(const t of [others.filter(x=>x.m.g===me.m.g&&last(x.m.lemma)===last(me.m.lemma)),others.filter(x=>x.m.g===me.m.g),others])for(const x of t)if(ds.length<n&&!ds.includes(x))ds.push(x);
+  return ds.map(x=>x.i)}
+const patName=x=>`№ ${x.i+1} · ${x.z} · как ${accent(x.m.lemma)}`;
+// a word's own pattern and exception family, whatever part of speech it is
+const patOf=w=>(w.pos==='n'||w.pos==='v')&&w.pt>=0?PATS[w.pos][w.pt]:null;
+const famOf=w=>w.xc&&XFS[w.pos]?XFS[w.pos][w.xc.fam]:null;
+// pattern keys picked on the home screen: 'n:3' noun pattern, 'xv:2' verb exception family
+const patKeyOf=w=>w.xc?`x${w.pos}:${w.xc.fam}`:w.pt>=0?`${w.pos}:${w.pt}`:'';
+const patSel=()=>new Set(S.pats||[]);
+// principal parts tell the patterns apart: брат — бра́та, бра́тья, бра́тьев
+const patKey=x=>`${accent(x.m.lemma)} — ${KEYC(x.m).map(i=>accent(x.m.f[i][0]||'—')).join(', ')} · ${x.z}`;
+const MAXRANK=W.reduce((m,w)=>Math.max(m,w.rank),0);
+// literature: each work lists the words found in it (delta-coded indexes into W)
+const dec=str=>{let n=0;return str?str.split(',').map(x=>n+=parseInt(x,36)):[]};
+const LIT=DATA.lit.map(([id,author,title,str,ch])=>({id,author,title,ids:dec(str),ch:(ch||[]).map(([label,s])=>({label,ids:dec(s)}))}));
+const BOOKS=LIT.filter(l=>l.ch.length>1);
+const BANDS=[[1,1000,'Top 1000'],[1001,3000,'1000–3000'],[3001,6000,'3000–6000'],[6001,12000,'6000–12 000'],[12001,1e9,'12 000+']];
+const bandOf=r=>BANDS.findIndex(b=>r>=b[0]&&r<=b[1]);
+let litCache=null,litKey='';
+// chosen chapters of a work (indexes); none chosen = the whole work
+// chapter chips, grouped by part when labels look like 'Часть 1 · III'
+function chGroups(chs,one){const gs=[];chs.forEach((c,i)=>{const k=c.label.lastIndexOf(' · ');const g=k>0?c.label.slice(0,k):'',t=k>0?c.label.slice(k+3):c.label;let last=gs[gs.length-1];if(!last||last.g!==g)gs.push(last={g,h:''});last.h+=one(c,i,t)});
+  return gs.map(x=>x.g?`<div class="chg"><span class="chgl">${esc(x.g)}</span>${x.h}</div>`:x.h).join('')}
+const chosenCh=l=>Object.keys((S.chaps||{})[l.id]||{}).filter(i=>S.chaps[l.id][i]).map(Number).filter(i=>i<l.ch.length);
+function litSet(){
+  const k=JSON.stringify([S.works,S.chaps]);
+  if(k!==litKey){litKey=k;litCache=new Set();
+    LIT.forEach(l=>{if(!S.works[l.id])return;const cs=chosenCh(l);
+      (cs.length?cs.flatMap(i=>l.ch[i].ids):l.ids).forEach(i=>litCache.add(W[i]))})}
+  return litCache}
+
+const CASES=['nom','gen','dat','acc','inst','prep'];
+const CASE_EN={nom:'nominative',gen:'genitive',dat:'dative',acc:'accusative',inst:'instrumental',prep:'prepositional'};
+const CASE_RU={nom:'им.',gen:'род.',dat:'дат.',acc:'вин.',inst:'твор.',prep:'предл.'};
+const G_EN={m:'masculine',f:'feminine',n:'neuter',pl:'plural'};
+const PERS=['я','ты','он/она́','мы','вы','они́'];
+const PERS_EN=['1st sg','2nd sg','3rd sg','1st pl','2nd pl','3rd pl'];
+const POS_EN={n:'noun',v:'verb',a:'adjective',o:'other'};
+const POS_RU={n:'сущ.',v:'глаг.',a:'прил.',o:'проч.'},GEN_RU={m:'м. р.',f:'ж. р.',n:'ср. р.',both:'м. и ж. р.'};
+const aspRu=w=>({p:'сов. в.',b:'двувид.',h:'несов./сов. в.'})[w.asp]||'несов. в.';
+const SLOTS={n:[],v:[],a:[]};
+['sg','pl'].forEach(num=>CASES.forEach(c=>SLOTS.n.push({i:SLOTS.n.length,c,num})));
+PERS.forEach((p,k)=>SLOTS.v.push({i:k,grp:'pres',k}));
+['m','f','n','pl'].forEach((g,k)=>SLOTS.v.push({i:6+k,grp:'past',g}));
+['sg','pl'].forEach((n,k)=>SLOTS.v.push({i:10+k,grp:'imp',num:n}));
+CASES.forEach(c=>['m','f','n','pl'].forEach(g=>SLOTS.a.push({i:SLOTS.a.length,grp:'long',c,g})));
+['m','f','n','pl'].forEach(g=>SLOTS.a.push({i:SLOTS.a.length,grp:'short',g}));
+SLOTS.a.push({i:28,grp:'comp'});
+
+const tense=w=>(w.asp==='p'||w.asp==='i*')?'future':(w.asp==='b'||w.asp==='h')?'both':'present';
+const aspName=w=>({p:'perfective',b:'biaspectual',h:'imperfective or perfective, by meaning'})[w.asp]||'imperfective';
+// short Russian label of a form: «я, наст.», «она, прош.», «ты, повел.», «род. мн.»
+const G_RU={m:'м. р.',f:'ж. р.',n:'ср. р.',pl:'мн. ч.'},PAST_RU={m:'он',f:'она',n:'оно',pl:'они'};
+function slotLabel(w,i){
+  const s=SLOTS[w.pos][i],r=x=>[x,''];
+  if(w.pos==='n')return r(`${CASE_RU[s.c]} ${s.num==='sg'?'ед.':'мн.'}`);
+  if(w.pos==='v'){
+    if(s.grp==='pres')return r(`${plain(PERS[s.k]).replace(/\u0301/g,"")}, ${({future:'буд.',both:'наст./буд.'})[tense(w)]||'наст.'}`);
+    if(s.grp==='past')return r(`${PAST_RU[s.g]}, прош.`);
+    return r(`${s.num==='sg'?'ты':'вы'}, повел.`);
+  }
+  if(s.grp==='long')return r(`${CASE_RU[s.c]} ${G_RU[s.g]}`);
+  if(s.grp==='short')return r(`кратк., ${G_RU[s.g]}`);
+  return r('сравн. ст.');
+}
+
+/* ---------- text helpers ---------- */
+const canon=s=>s.trim().toLowerCase().replace(/[\u0301\u00b4`’]/g,"'").replace(/\s+/g,'');
+const loose=s=>canon(s).replace(/'/g,'').replace(/ё/g,'е');
+const vowelCount=s=>[...s].filter(c=>VOWELS.includes(c)).length;
+const skey=s=>{let c=canon(s);if(vowelCount(c)<2)c=c.replace(/'/g,'');return c.replace(/ё'/g,'ё')};
+const accent=s=>vowelCount(s.replace(/'/g,''))<2?s.replace(/'/g,''):s.replace(/'/g,ACUTE);
+const plain=s=>s.replace(/'/g,'');
+// does this form need a stress check? (2+ vowels, a mark, no ё)
+const stressable=s=>vowelCount(plain(s))>1&&s.includes("'")&&!s.includes('ё');
+
+let formIndex=null;
+function idx(){
+  if(formIndex)return formIndex;
+  formIndex=new Map();
+  for(const w of W){const keys=new Set([loose(w.lemma)]);w.f.forEach(c=>c.forEach(v=>keys.add(loose(v))));
+    keys.forEach(k=>{if(!formIndex.has(k))formIndex.set(k,[]);formIndex.get(k).push(w)})}
+  return formIndex;
+}
+
+/* ---------- settings ---------- */
+let MODES;
+const MODES_ALL=[
+  {id:'conj',name:'Conjugation',ru:'писа́ть → ты пи́шешь',desc:'Verbs: produce a requested form, or name the person, tense or mood of a form. Then say the aspect.',types:'v',answer:1,forms:1,stress:1,task:1,asp:1,partner:1},
+  {id:'decl',name:'Declension',ru:'кни́га → род. мн. кни́г',desc:'Nouns and adjectives: produce a case form, or tick every case and number a form can be (кни́ги has three).',types:'na',answer:1,forms:1,stress:1,task:1},
+  /* the pattern game is now a word source on the home screen */
+  {hidden:1,id:'pattern',name:'Declension & conjugation patterns',ru:'то́чка → оши́бка, писа́ть → иска́ть',desc:'The 47 commonest noun patterns and 40 commonest verb patterns, named by Zaliznyak index and a model word, plus the common exceptions. Say which model a word follows, or make a form by analogy with the model.',types:'nv',answer:1,stress:1,partner:1},
+  {id:'sent',name:'Complete the sentence',ru:'Он до́лго ___ на неё (смотре́ть)',desc:'A sentence from the classics with one word missing, and that word in its dictionary form: write it as the sentence needs it. Then its stress, the form it is, and for verbs the aspect. Every form has several sentences, so you learn the form, not the example.',types:'nva',answer:1,stress:1,asp:1,partner:1,sentence:1},
+  {id:'chapter',name:'Chapter review',ru:'глава I → слова́',desc:'Before reading a chapter, go through the words that first appear in it, by frequency band. Type the English meaning; missed words come back until you get them.',types:'nvao',answer:1},
+  {id:'lemma',name:'Dictionary form',ru:'кни́ги → кни́га',desc:'You see an inflected form. Give the infinitive, or the nominative singular (masculine for adjectives).',types:'nva',answer:1,forms:1,stress:1,asp:1},
+  {id:'stress',name:'Stress',ru:'руки́ or ру́ки?',desc:'Tap the stressed vowel of a given form, ЕГЭ style. Keep tapping until you hit it.',types:'nva',forms:1},
+  {id:'vocab',name:'Meaning',ru:'кни́га ↔ book',desc:'Russian to English, or English to Russian. Pick works of literature on the home screen to learn their vocabulary.',types:'nvao',answer:1,dir:1,stress:1},
+  {id:'aspect',name:'Aspect pairs',ru:'де́лать → сде́лать',desc:'Give the partner verb of the other aspect, then say which aspect the given verb is.',types:'v',answer:1,stress:1,asp:1},
+];
+const S={chaps:{},book:'',chap:0,newOnly:true,bands:{1:true,2:true,3:true,4:true},src:'all',works:{},pos:{n:true,v:true,a:true,o:true},from:1,to:2000,showEn:true,answer:'choice',dir:'ru',stressStep:true,aspStep:true,task:'make',len:20,ptask:'which',npat:47,
+  cases:{nom:true,gen:true,dat:true,acc:true,inst:true,prep:true},nums:{sg:true,pl:true},
+  vg:{pres:true,past:true,imp:true},ag:{long:true,short:true,comp:true}};
+let mode=null,T=null;
+MODES=MODES_ALL.filter(m=>!m.hidden);
+const isGram=()=>mode==='conj'||mode==='decl';
+const baseTask=()=>mode==='pattern'&&S.ptask==='all'?'pall':isGram()?(S.task==='all'?'pall':S.task==='name'?'identify':'produce'):mode==='pattern'?(isExc()?(S.ptask==='form'?'xform':'xwhich'):(S.ptask==='form'?'panalog':'pwhich')):mode;
+const pallOn=()=>mode==='pattern'&&S.ptask==='all';
+const taskOf=()=>isGram()?(S.task==='mix'?rnd(['produce','identify']):baseTask()):mode==='pattern'&&S.ptask==='mix'?(isExc()?rnd(['xwhich','xform']):rnd(['pwhich','panalog'])):baseTask();
+const M=()=>MODES.find(x=>x.id===mode);
+
+function chip(label,on,fn,id){return `<button type="button" class="chip" ${id?`id="${id}"`:''} aria-pressed="${!!on}" data-fn="${fn}">${label}</button>`}
+
+function modePos(){if(mode==='pattern')return [ppos()];const m=MODES.find(x=>x.id===mode);
+  if(S.src==='pat'){const have=new Set([...patSel()].map(k=>k.replace(/^x/,'')[0]));const p=[...m.types].filter(t=>have.has(t));return p.length?p:[...m.types].slice(0,1)}
+  const p=[...m.types].filter(t=>S.pos[t]);return p.length?p:[...m.types]}
+function chapterWords(){
+  const b=BOOKS.find(x=>x.id===S.book)||BOOKS[0];if(!b)return [];
+  const c=Math.min(S.chap,b.ch.length-1);
+  const seen=new Set();if(S.newOnly)for(let i=0;i<c;i++)b.ch[i].ids.forEach(x=>seen.add(x));
+  return b.ch[c].ids.filter(i=>!seen.has(i)).map(i=>W[i]);
+}
+function focusSet(){const v=S.pfocus;return Array.isArray(v)?v:(v>=0?[v]:[])}
+function poolFor(){
+  if(mode==='chapter')return chapterWords().filter(w=>S.bands[bandOf(w.rank)]).sort((a,b)=>a.rank-b.rank);
+  const ps=mode==='pattern'?[ppos()]:modePos(),lo=Math.max(1,+S.from||1),hi=Math.max(lo,+S.to||lo);
+  let p=W.filter(w=>ps.includes(w.pos)&&w.rank>=lo&&w.rank<=hi);
+  if(S.src==='lit'){const ls=litSet();p=p.filter(w=>ls.has(w))}
+  if(S.src==='pat'&&mode!=='chapter'){const ps=patSel();p=p.filter(w=>ps.has(patKeyOf(w)))}
+  if(mode==='sent')p=p.filter(w=>exOf(w).length);
+  if(mode==='aspect')p=p.filter(w=>w.partner.length&&/^[ip]$/.test(w.asp));
+  const pf=focusSet();
+  if(isExc())p=p.filter(w=>w.xc&&(!pf.length||pf.includes(w.xc.fam)));
+  else if(mode==='pattern'){const set=!pf.length?null:new Set(S.ptask!=='which'&&S.ptask!=='mix'||pf.length>1?pf:[pf[0],...closePats(PAT[pf[0]])]);
+    p=p.filter(w=>w.pt>=0&&(set?set.has(w.pt):w.pt<npatN())&&PAT[w.pt].m!==w&&(S.ptask!=='which'||w.f.every(c=>c.length)))}
+  if(M().forms){const t=baseTask();p=p.filter(w=>okSlots(w,t).length)}
+  return p;
+}
+function allowed(w,s){
+  if(w.pos==='n')return S.cases[s.c]&&S.nums[s.num];
+  if(w.pos==='v')return S.vg[s.grp];
+  if(s.grp==='long')return S.ag.long&&S.cases[s.c]&&(s.g==='pl'?S.nums.pl:S.nums.sg);
+  return S.ag[s.grp];
+}
+function okSlots(w,t=T){
+  if(!w.f.length)return [];
+  return SLOTS[w.pos].filter(s=>{
+    if(!w.f[s.i].length||!allowed(w,s))return false;
+    const isDict=(w.pos!=='v'&&s.i===0);
+    if(t==='produce'&&isDict)return false;
+    if(t==='lemma'&&w.f[s.i].every(v=>loose(v)===loose(w.lemma)))return false;
+    if(t==='stress'&&!w.f[s.i].some(stressable))return false;
+    return true;
+  });
+}
+
+function renderHome(){
+  const RUN={conj:'Спряжение',decl:'Склонение',chapter:'Перед главой',lemma:'Начальная форма',stress:'Ударение',vocab:'Значение',aspect:'Виды глагола',pattern:'Образцы склонения и спряжения'},ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+  const lm=MODES.find(x=>x.id===S.lastMode);
+  const lr=lm&&loadRun(lm.id);
+  $('cont').innerHTML=lm?(lr?`<button class="primary" data-resume="${lm.id}">Продолжить · ${RUN[lm.id]||lm.name} · ${runNote(lr)}</button>`:`<button class="primary" data-mode="${lm.id}">Продолжить · ${RUN[lm.id]||lm.name}</button>`):'';
+  $('modes').innerHTML=MODES.map((m,k)=>{const r=loadRun(m.id);return `<button class="mode" data-mode="${m.id}"><span class="top"><span class="num">${ROM[k]}.</span><span class="tt">${RUN[m.id]||m.name}${r?` <span class="saved">· начато, ${runNote(r)}</span>`:''}</span><span class="lead"></span><b>${m.name}</b></span><span class="ru">${m.ru}</span><span class="d">${m.desc}</span></button>`}).join('');
+  $('types').innerHTML=['n','v','a','o'].map(t=>chip({n:'Nouns',v:'Verbs',a:'Adjectives',o:'Other words <span class="note">adverbs, pronouns… (Meaning game only)</span>'}[t],S.pos[t],'pos:'+t)).join(' ');
+  $('presets').innerHTML=[500,1000,2000,5000,10000,20000].map(n=>chip('Top '+n.toLocaleString('en'),S.from==1&&S.to==n,'top:'+n)).join('')+chip('All',S.from==1&&S.to==MAXRANK,'top:'+MAXRANK);
+  $('from').value=S.from;$('to').value=S.to;$('from').max=$('to').max=MAXRANK;$('showEn').checked=S.showEn;
+  $('src').innerHTML=chip('All words',S.src==='all','src:all')+chip('Words from literature',S.src==='lit','src:lit')+chip('By declension / conjugation pattern',S.src==='pat','src:pat');
+  $('patPick').hidden=S.src!=='pat';$('typesRow').hidden=S.src==='pat';if(S.src==='pat')renderPatPick();
+  const by={};LIT.forEach(l=>(by[l.author]=by[l.author]||[]).push(l));
+  $('works').hidden=S.src!=='lit';
+  $('works').innerHTML=LIT.length?Object.keys(by).map(a=>{const nSel=by[a].filter(l=>S.works[l.id]).length;return `<details class="auth" data-a="${esc(a)}" ${(S.openA||{})[a]??nSel?'open':''}><summary>${esc(a)}${nSel?` <span class="note">· выбрано ${nSel}</span>`:''}</summary><div class="row">${by[a].map(l=>chip(`${esc(l.title)} <span class="note">${l.ids.length.toLocaleString('en')}</span>`,S.works[l.id],'work:'+l.id)).join('')}</div>`
+    +by[a].filter(l=>S.works[l.id]&&l.ch.length>1).map(l=>{const cs=chosenCh(l);return `<div class="row chaps"><label class="t">Chapters of ${esc(l.title)} <span class="note">(none picked = whole book)</span></label>${chip('Whole book',!cs.length,'wchall:'+l.id)}${chGroups(l.ch,(c,i,t)=>chip(`${esc(t)} <span class="note">${c.ids.length}</span>`,cs.includes(i),`wch:${l.id}:${i}`))}</div>`}).join('')+'</details>'}).join(''):'<p class="note">No texts in this build.</p>';
+  const lo=+S.from||1,hi=+S.to||lo,ls=S.src==='lit'?litSet():null,ps=S.src==='pat'?patSel():null;
+  const n=W.filter(w=>(ps?ps.has(patKeyOf(w)):S.pos[w.pos])&&w.rank>=lo&&w.rank<=hi&&(!ls||ls.has(w))).length;
+  $('poolinfo').textContent=`${n.toLocaleString('en')} words selected`+(ls&&!ls.size?': pick at least one work':'')+(ps&&!ps.size?': pick at least one pattern':'');
+  const TY={n:'сущ.',v:'глаг.',a:'прил.',o:'проч.'};
+  const pk=[...patSel()].map(patLabel);
+  const src=S.src==='pat'?(pk.length?(pk.length>2?pk.length+' patterns':pk.join('; ')):'no pattern picked'):S.src==='lit'?LIT.filter(l=>S.works[l.id]).map(l=>{const cs=chosenCh(l);return l.title+(cs.length?', гл. '+cs.map(i=>l.ch[i].label).join(', '):'')}).join('; ')||'no work picked':'all words';
+  $('rsum').textContent=`· № ${lo.toLocaleString('ru')}–${hi.toLocaleString('ru')}`;
+  $('wsum').textContent=`${src}${S.src==='pat'?'':' · '+Object.keys(TY).filter(t=>S.pos[t]).map(t=>TY[t]).join(' ')} · № ${lo.toLocaleString('ru')}–${hi.toLocaleString('ru')} · ${n.toLocaleString('ru')} слов`;
+  $('wordsSec').open=S.wOpen!==false;
+}
+
+function patLabel(k){const [t,i]=k.split(':'),x=t[0]==='x';const pos=x?t[1]:t;return x?`${XFS[pos][+i].t} (${pos==='v'?'глаг.':'сущ.'})`:patName(PATS[pos][+i])}
+function patCount(k){let n=0;for(const w of W)if(patKeyOf(w)===k)n++;return n}
+let PCOUNT=null;
+function renderPatPick(){
+  PCOUNT=PCOUNT||W.reduce((m,w)=>{const k=patKeyOf(w);if(k)m[k]=(m[k]||0)+1;return m},{});
+  const sel=patSel(),op=S.patOpen||{};
+  const grp=(id,title,keys)=>{const nSel=keys.filter(k=>sel.has(k)).length;
+    return `<details class="auth" data-pg="${id}" ${op[id]??nSel?'open':''}><summary>${title} <span class="note">· ${keys.length}${nSel?`, выбрано ${nSel}`:''}</span></summary><div class="row">${keys.map(k=>chip(`${esc(patLabel(k).replace(/ \((глаг|сущ)\.\)$/,''))} <span class="note">${(PCOUNT[k]||0).toLocaleString('ru')}</span>`,sel.has(k),'patk:'+k)).join('')}</div></details>`};
+  const used=pos=>XFS[pos].filter(f=>PCOUNT[`x${pos}:${f.i}`]).map(f=>`x${pos}:${f.i}`);
+  $('patGroups').innerHTML=(sel.size?`<div class="row">${chip('Clear the picks',false,'patclear')}</div>`:'')+
+    grp('n','Склонение · noun patterns',PATS.n.map(x=>'n:'+x.i))+grp('xn','Исключения · nouns',used('n'))+
+    grp('v','Спряжение · verb patterns',PATS.v.map(x=>'v:'+x.i))+grp('xv','Исключения · verbs',used('v'))+
+    `<p class="note">Counts are words of all ranks; the frequency range below still applies. The full tables: <a href="zaliznyak.html" target="_blank" rel="noopener">nouns</a>, <a href="zaliznyak_verbs.html" target="_blank" rel="noopener">verbs</a>.</p>`;
+  renderPatHits();
+}
+// typing a word shows the commonest matching nouns and verbs with their patterns; tap one to pick its pattern
+function renderPatHits(){
+  const el=$('patHits'),q=loose(($('patSearch').value||'').trim());
+  if(!q){el.innerHTML='';return}
+  const sel=patSel(),hits=W.filter(w=>(w.pos==='n'||w.pos==='v')&&patKeyOf(w)&&loose(w.lemma).startsWith(q)).sort((a,b)=>(loose(a.lemma)===q?-1:0)-(loose(b.lemma)===q?-1:0)||a.rank-b.rank).slice(0,8);
+  el.innerHTML=hits.length?hits.map(w=>{const k=patKeyOf(w);return chip(`<b>${esc(accent(w.lemma))}</b> <span class="note">→</span> ${esc(patLabel(k))}`,sel.has(k),'patk:'+k)}).join(''):'<span class="note">No noun or verb with a pattern starts like that.</span>';
+}
+/* ---------- sentence bank (sents.js): every example is [sentence, start of the word, cells it is there] ---------- */
+let SB=null;
+function sentBank(){
+  if(SB)return SB;if(!window.SENTS)return null;
+  const S0=window.SENTS,sw=S0.sw.split(',').map(x=>x.split('.').map(y=>parseInt(y,36))),lit=new Map((DATA.lit||[]).map(l=>[l[0],l]));
+  // «Часть I · II» → «часть I, гл. II»; a bare number is a chapter; «Действие 3» stays
+  const chap=lab=>lab?lab.split(' · ').map((x,k,a)=>/^[IVXLC\d]+$/.test(x)?(a.length>1||k?'гл. ':'гл. ')+x:x.replace(/^Часть/,'часть')).join(', '):'';
+  SB={s:S0.s,wk:i=>sw[i][0],works:S0.works,work:i=>{const [wk,ch]=sw[i],l=lit.get(S0.works[wk]);if(!l)return '';const c=chap(((S0.ch||[])[wk]||[])[ch]);return `${l[1]}, «${l[2]}»${c?', '+c:''}`},
+    ex:new Map(Object.entries(S0.w).map(([k,v])=>[k,v.split(',').map(e=>{const [a,b,c]=e.split('.').map(x=>parseInt(x,36));return {sid:a,start:b,mask:c}})]))};
+  return SB;
+}
+const sentKey=w=>w.pos+'|'+w.lemma;
+// examples of a word, limited to the books picked in the game's setup (none picked = all)
+let EXF=null;
+const sWorkSet=()=>{const ks=Object.keys(S.sWorks||{}).filter(k=>S.sWorks[k]);return ks.length?new Set(ks):null};
+const exOf=w=>{const b=sentBank();if(!b)return [];const all=b.ex.get(sentKey(w))||[],ws=sWorkSet();if(!ws)return all;
+  const key=[...ws].sort().join();if(!EXF||EXF.key!==key)EXF={key,m:new Map()};
+  if(!EXF.m.has(w))EXF.m.set(w,all.filter(e=>ws.has(b.works[b.wk(e.sid)])));return EXF.m.get(w)};
+// sentences per book in the whole bank, for the chips
+let SCOUNT=null;const sCount=()=>{if(SCOUNT)return SCOUNT;const b=sentBank();SCOUNT={};b.s.forEach((x,i)=>{const id=b.works[b.wk(i)];SCOUNT[id]=(SCOUNT[id]||0)+1});return SCOUNT};
+let sentLoading=false;
+function loadSents(then){
+  if(window.SENTS||sentLoading)return;sentLoading=true;
+  const el=document.createElement('script');el.src='sents.js';
+  el.onload=()=>{sentLoading=false;then()};el.onerror=()=>{sentLoading=false;window.SENTS={works:[],s:[],sw:'',w:{}};then()};
+  document.head.appendChild(el);
+}
+const cellsOfMask=m=>[...Array(29).keys()].filter(i=>m>>i&1);
+function renderSetup(){
+  const m=MODES.find(x=>x.id===mode);
+  const sr=loadRun(mode);$('resume').hidden=!sr;$('resume').textContent=sr?`Resume · ${runNote(sr)}`:'';
+  $('start').textContent=sr?'Start over':'Start';$('start').className=sr?'ghost':'primary';
+  $('setTitle').textContent=m.name;$('setDesc').textContent=m.desc;
+  const ps=modePos();let h='';
+  if(m.sentence&&!sentBank()){$('setPanel').innerHTML='<p class="note">Loading the sentences…</p>';$('setPool').textContent='';$('start').disabled=true;loadSents(()=>{if(mode==='sent')renderSetup()});return}
+  if(m.sentence){
+    const by={},cnt=sCount(),sel=sWorkSet();(DATA.lit||[]).forEach(l=>{if(cnt[l[0]])(by[l[1]]=by[l[1]]||[]).push(l)});
+    const on=id=>!!(S.sWorks||{})[id],nSel=sel?sel.size:0;
+    h+=`<details class="sub2" id="sFromSec" ${S.sFromOpen||nSel?'open':''}><summary>Sentences from <span class="note">· ${nSel?`${nSel} work${nSel>1?'s':''}: `+esc((DATA.lit||[]).filter(l=>on(l[0])).map(l=>l[2]).slice(0,3).join(', ')+(nSel>3?'…':'')):'all books'}</span></summary>
+      <p class="note" style="margin:6px 0">Only sentences from the books you pick; the words are still the ones chosen on the title page. Nothing picked = every book.</p>
+      <div class="row">${chip('All books',!nSel,'swall')}</div>
+      ${Object.keys(by).map(a=>{const ws=by[a],all=ws.every(l=>on(l[0]));return `<div class="row"><label class="t">${chip(`<b>${esc(a)}</b>`,all,'sauth:'+a)}</label>${ws.map(l=>chip(`${esc(l[2])} <span class="note">${cnt[l[0]].toLocaleString('ru')}</span>`,on(l[0]),'swork:'+l[0])).join('')}</div>`}).join('')}
+    </details>`;
+  }
+  if(m.sentence)h+=`<label class="check"><input type="checkbox" id="formStep" ${S.formStep!==false?'checked':''}> After the stress, say which form it is in this sentence (case and number, tense and person…)</label>`;
+  if(m.id==='chapter'){
+    if(!BOOKS.length){$('setPanel').innerHTML=`<p>No book with chapters in this build yet. Save the book as a UTF-8 text file in <code>raw/lit/custom/</code>, named like <code>Набоков - Приглашение на казнь.txt</code>, with each chapter heading (I, II, … or Глава 1) on its own line. Then run <code>build_data.py</code> and <code>make_single.py</code> again.</p>`;$('setPool').textContent='';$('start').disabled=true;return}
+    if(!BOOKS.some(b=>b.id===S.book))S.book=BOOKS[0].id;
+    const b=BOOKS.find(x=>x.id===S.book);if(S.chap>=b.ch.length)S.chap=0;
+    const all=chapterWords();
+    h+=`<div class="row"><label class="t" for="bookSel">Book</label><select id="bookSel">${BOOKS.map(x=>`<option value="${esc(x.id)}" ${x.id===S.book?'selected':''}>${esc(x.author)}: ${esc(x.title)}</option>`).join('')}</select></div>
+      <div class="row chaps"><label class="t">Chapter</label>${chGroups(b.ch,(c,i,t)=>chip(esc(t),i===S.chap,'chap:'+i))}</div>
+      <label class="check"><input type="checkbox" id="newOnly" ${S.newOnly?'checked':''}> Only words that first appear in this chapter</label>
+      <div class="row"><label class="t">Frequency bands (overall rank)</label>${BANDS.map((x,i)=>chip(`${x[2]} <span class="note">${all.filter(w=>bandOf(w.rank)===i).length}</span>`,S.bands[i],'band:'+i)).join('')}</div>
+      <div class="row"><label class="t">Answer by</label>${chip('Typing the meaning',S.answer==='type','ans:type')}${chip('Multiple choice',S.answer==='choice','ans:choice')}</div>
+      <div class="row"><button type="button" class="ghost" id="glossBtn">Show the word list</button></div><div id="gloss"></div>`;
+    $('setPanel').innerHTML=h;
+    const p=poolFor();
+    $('setPool').textContent=`${p.length} words in this session`;$('start').disabled=!p.length;
+    return;
+  }
+  if(m.dir)h+=`<div class="row"><label class="t">Direction</label>${chip('Russian → English',S.dir==='ru','dir:ru')}${chip('English → Russian',S.dir==='en','dir:en')}</div>`;
+  if(m.id==='vocab'||m.id==='chapter')h+=`<div class="row"><label class="t">Wrong answers in multiple choice</label>${chip('Close in meaning <span class="note">hard</span>',S.hard!==false,'hard:1')}${chip('Random <span class="note">easy</span>',S.hard===false,'hard:0')}</div>`;
+  if(m.id==='pattern'){
+    const x=isExc(),pp=ppos(),xw=W.filter(w=>w.xc&&w.pos===pp),nn=pp==='v'?'verbs':'nouns',k=npatN();
+    h+=`<div class="row"><label class="t">Words</label>${chip('Nouns <span class="note">склонение</span>',pp==='n','ppos:n')}${chip('Verbs <span class="note">спряжение</span>',pp==='v','ppos:v')}</div>
+      <div class="row"><label class="t">Patterns</label>${[10,20,PAT.length].map(n=>chip(`First ${n} <span class="note">${(PAT.slice(0,n).reduce((a,x)=>a+x.n,0)/10).toFixed(1)}% of common ${nn}</span>`,!x&&k===n,'npat:'+n)).join('')}${chip(`Исключения <span class="note">the other ${xw.length} common ${nn}, in ${new Set(xw.map(w=>w.xc.fam)).size} families</span>`,x,'npat:x')}</div>
+      ${(()=>{const fs=focusSet(),opts=x?XF.filter(f=>xw.some(w=>w.xc.fam===f.i)).map(f=>[f.i,f.t,xw.filter(w=>w.xc.fam===f.i).length]):PAT.slice(0,k).map(p=>[p.i,patName(p),p.n]),
+        sel=opts.filter(o=>fs.includes(o[0]));
+        return `<details class="sub2" id="focSec" ${S.focOpen||fs.length?'open':''}><summary>Focus on <span class="note">· ${sel.length===1?esc(sel[0][1]):sel.length?sel.length+' picked':(x?'all families':`all ${k}`)}</span></summary>
+        <div class="row">${chip(x?'All families':`All ${k}`,!fs.length,'pfoc:all')}${opts.map(([i,t,n])=>chip(`${esc(t)} <span class="note">${n}</span>`,fs.includes(i),'pfoc:'+i)).join('')}</div>
+        ${fs.length===1&&!x&&(S.ptask==='which'||S.ptask==='mix')?'<p class="note">With one pattern picked, “Which pattern?” mixes in its 3 closest look-alikes.</p>':''}</details>`})()}
+      <div class="row"><label class="t">Task</label>${chip(x?'Which kind of exception?':'Which pattern?',S.ptask==='which','ptask:which')}${chip(x?'Give the form':'Form by analogy',S.ptask==='form','ptask:form')}${chip('Mix both',S.ptask==='mix','ptask:mix')}${chip('All forms <span class="note">every form of a word in turn; misses come back</span>',S.ptask==='all','ptask:all')}</div>
+      <div class="row"><button type="button" class="ghost" id="patBtn">${x?'Show the exceptions':'Show the patterns'}</button></div><div id="patList"></div>`;
+  }
+  if(m.answer&&!(m.dir&&S.dir==='ru')&&!(m.id==='pattern'&&S.ptask==='which'))h+=`<div class="row"><label class="t">Answer by</label>${chip('Multiple choice',S.answer==='choice','ans:choice')}${chip('Typing',S.answer==='type','ans:type')}</div>`;
+  if(m.task)h+=`<div class="row"><label class="t">Task</label>${chip('Make the form',S.task==='make','task:make')}${chip('Name the form',S.task==='name','task:name')}${chip('Mix both',S.task==='mix','task:mix')}${chip('All forms <span class="note">every form of a word in turn; misses come back</span>',S.task==='all','task:all')}</div>`;
+  if(m.partner&&(m.id!=='pattern'||ppos()==='v'))h+=`<label class="check"><input type="checkbox" id="ptnStep" ${S.ptnStep?'checked':''}> Last step: give the verb of the other aspect${m.stress?', then tap its stress':''} <span class="note">(делать → сделать)</span></label>`;
+  if(m.asp&&ps.includes('v'))h+=`<label class="check"><input type="checkbox" id="aspStep" ${S.aspStep?'checked':''}> Ask the aspect of each verb (perfective or imperfective)</label>`;
+  if(m.stress&&!(m.dir&&S.dir==='ru'))h+=`<label class="check"><input type="checkbox" id="stressStep" ${S.stressStep?'checked':''}> Stress check after each answer: tap the stressed vowel</label>`;
+  if(m.forms){
+    if(ps.includes('n')||ps.includes('a'))h+=`<div class="row"><label class="t">Cases</label>${CASES.map(c=>chip(`${CASE_EN[c]} <span class="note">${CASE_RU[c]}</span>`,S.cases[c],'case:'+c)).join('')}</div>
+      <div class="row"><label class="t">Number</label>${chip('Singular',S.nums.sg,'num:sg')}${chip('Plural',S.nums.pl,'num:pl')}</div>`;
+    if(ps.includes('v'))h+=`<div class="row"><label class="t">Verb forms</label>${chip('Present / future',S.vg.pres,'vg:pres')}${chip('Past',S.vg.past,'vg:past')}${chip('Imperative',S.vg.imp,'vg:imp')}</div>`;
+    if(ps.includes('a'))h+=`<div class="row"><label class="t">Adjective forms</label>${chip('Long (declined)',S.ag.long,'ag:long')}${chip('Short',S.ag.short,'ag:short')}${chip('Comparative',S.ag.comp,'ag:comp')}</div>`;
+  }
+  h+=`<div class="row"><label class="t">Questions</label>${[10,20,50,-1,0].map(n=>chip(n>0?n:n<0?'All words <span class="note">misses come back until right</span>':'Endless',S.len===n,'len:'+n)).join('')}</div>`;
+  $('setPanel').innerHTML=h;
+  const p=poolFor();
+  $('setPool').textContent=`${p.length} words: ${ps.map(x=>POS_EN[x]+'s').join(', ')}, rank ${S.from}–${S.to}`+(p.length?'':'. Nothing matches, so widen the range or the filters.');
+  $('start').disabled=!p.length;
+}
+
+function onChip(fn){
+  const [k,a,b]=fn.split(':');
+  if(k==='pos')S.pos[a]=!S.pos[a];
+  if(k==='src')S.src=a;
+  if(k==='patk'){const key=a+':'+b,p=patSel();p.has(key)?p.delete(key):p.add(key);S.pats=[...p];
+    const g=a;S.patOpen=S.patOpen||{};S.patOpen[g]=true}
+  if(k==='patclear')S.pats=[];
+  if(k==='swall')S.sWorks={};
+  if(k==='swork'){S.sWorks=S.sWorks||{};S.sWorks[a]=!S.sWorks[a]}
+  if(k==='sauth'){S.sWorks=S.sWorks||{};const ws=(DATA.lit||[]).filter(l=>l[1]===a).map(l=>l[0]),all=ws.every(id=>S.sWorks[id]);ws.forEach(id=>S.sWorks[id]=!all)}
+  if(k==='work')S.works[a]=!S.works[a];
+  if(k==='wch'){S.chaps=S.chaps||{};const c=S.chaps[a]=S.chaps[a]||{};c[b]=!c[b]}
+  if(k==='wchall'&&S.chaps)delete S.chaps[a];
+  if(k==='top'){S.from=1;S.to=+a}
+  if(k==='rng'){S.from=+a;S.to=+b}
+  if(k==='dir')S.dir=a;
+  if(k==='hard')S.hard=a==='1';
+  if(k==='ans')S.answer=a;
+  if(k==='task')S.task=a;
+  if(k==='case')S.cases[a]=!S.cases[a];
+  if(k==='num')S.nums[a]=!S.nums[a];
+  if(k==='vg')S.vg[a]=!S.vg[a];
+  if(k==='ag')S.ag[a]=!S.ag[a];
+  if(k==='len')S.len=+a;
+  if(k==='ptask')S.ptask=a;
+  if(k==='pfoc'){const f=focusSet();S.pfocus=a==='all'?[]:f.includes(+a)?f.filter(i=>i!==+a):[...f,+a]}
+  if(k==='npat'){S.npat=a==='x'?'x':+a;S.pfocus=[]}
+  if(k==='ppos'){if(S.npat!=='x')S.npat=a==='v'?(DATA.vpat||[]).length:(DATA.pat||[]).length;S.ppos=a;S.pfocus=[]}
+  if(k==='book'){S.book=a;S.chap=0}
+  if(k==='chap')S.chap=+a;
+  if(k==='band')S.bands[a]=!S.bands[a];
+  save();
+  if(!$('home').hidden)renderHome();else renderSetup();
+}
+
+function show(id){document.body.dataset.view=id;for(const s of ['home','setup','game','done'])$(s).hidden=s!==id;window.scrollTo(0,0)}
+
+/* ---------- question generation ---------- */
+// one question item for word w under the current task T (null if w has nothing to ask)
+function pickFor(w,cell){
+  if(T==='sent'){const ex=exOf(w);if(!ex.length)return null;
+    // a sentence not yet seen in this run, if there is one
+    let fresh=ex.map((e,i)=>i).filter(i=>!(G&&G.usedEx&&G.usedEx.has(sentKey(w)+'#'+i)));
+    if(!fresh.length)fresh=ex.map((e,i)=>i);
+    // verbs: first pick a form evenly, then a sentence for it, so prose's many «он сказал» don't crowd out the rest
+    // cell given (random runs): only a sentence with that form, so every form comes up about as often across the run
+    if(w.pos==='v'){const by=new Map();fresh.forEach(i=>{const c=cellsOfMask(ex[i].mask)[0];by.has(c)?by.get(c).push(i):by.set(c,[i])});
+      if(cell!=null){if(!by.has(cell))return null;fresh=by.get(cell)}else fresh=rnd([...by.values()])}
+    return {w,slot:rnd(fresh)}}
+  if(T==='vocab'||T==='aspect'||T==='chapter')return {w};
+  if(T==='xwhich')return {w};
+  if(T==='xform'){  // the cells where it departs from its nearest pattern; else any form
+    const ok=i=>w.f[i].length&&(w.pos==='v'||!(i===3&&w.f[3].join()===w.f[0].join())&&!(i===9&&(w.f[9].join()===w.f[6].join()||w.f[9].join()===w.f[7].join())));
+    let sl=xCells(w).filter(ok);if(!sl.length)sl=[1,2,4,5,6,7,8,10,11].filter(ok);
+    return sl.length?{w,slot:rnd(sl)}:null;
+  }
+  if(T==='pall'){const cs=pallCells(w);return cs.length>1?{w}:null}
+  if(T==='pwhich')return w.f.every(c=>c.length)?{w}:null;  // without a plural (борьба́) 1b and 1d look alike
+  if(T==='panalog'){  // a form of the noun, shown first for the model word
+    const m=PAT[w.pt]&&PAT[w.pt].m;if(!m||m===w)return null;
+    const sl=shuffle((w.pos==='v'?[...Array(12).keys()]:[1,2,4,5,6,7,8,10,11,3,9]).filter(i=>w.f[i].length&&m.f[i].length));
+    return sl.length?{w,slot:sl[0]}:null;
+  }
+  const sl=shuffle(okSlots(w));
+  for(const s of sl){
+    let vs=w.f[s.i];
+    if(T==='lemma')vs=vs.filter(v=>loose(v)!==loose(w.lemma));
+    if(T==='stress')vs=vs.filter(stressable);
+    if(vs.length)return {w,slot:s.i,v:rnd(vs)};
+  }
+  return null;
+}
+function pickItem(pool){
+  // sentences: draw the verb form first (any of the 12), then a word that has a sentence with it; after 100 misses, any form
+  const cell=T==='sent'?Math.floor(Math.random()*12):null;
+  for(let t=0;t<300;t++){const p=pickFor(rnd(pool),t<100?cell:null);if(p)return p}
+  return null;
+}
+
+// wrong answers: with "Close" on, words near in meaning (word vectors) first, then the usual pool
+const nearOf=w=>w.nr?w.nr.split(',').map(i=>W[parseInt(i,36)]).filter(Boolean):[];
+function wrongs(w,pool,n,key,avoid){
+  let ds=S.hard!==false?distinctPick(nearOf(w),n,key,avoid):[];
+  if(ds.length<n)ds=ds.concat(distinctPick(pool,n-ds.length,key,avoid.concat(ds.map(key))));
+  return ds;
+}
+function distinctPick(cands,n,key,avoid){
+  const out=[],seen=new Set(avoid);
+  for(const c of shuffle(cands)){const k=key(c);if(seen.has(k))continue;seen.add(k);out.push(c);if(out.length>=n)break}
+  return out;
+}
+const rankTxt=w=>`№ ${w.rank.toLocaleString('ru')}`;
+const meaning=w=>S.showEn?`<div class="sub">${esc(enPlain(w.en))}</div>`:'';
+const posTags=w=>{
+  let t=`<span class="tag" title="${POS_EN[w.pos]}">${POS_RU[w.pos]}</span>`;
+  if(w.pos==='n'&&w.g)t+=`<span class="tag">${GEN_RU[w.g]||''}${w.anim?', одуш.':''}</span>`;
+  t+=`<span class="tag" title="Overall frequency rank">${rankTxt(w)}</span>`;
+  return t;
+};
+
+// build a question object from a picked item
+function build(p){
+  const {w}=p;const stressOn=S.stressStep&&MODES.find(m=>m.id===mode).stress;
+  const disp=s=>stressOn?plain(s):accent(s);   // how answer options are written
+  if(T==='sent'){
+    const e=exOf(w)[p.slot],b=sentBank(),sen=b.s[e.sid];
+    if(G){G.usedEx=G.usedEx||new Set();G.usedEx.add(sentKey(w)+'#'+p.slot)}
+    const tok=(sen.slice(e.start).match(/^[А-Яа-яЁё]+(?:-[а-яё]+)?/)||[''])[0];
+    const cs=cellsOfMask(e.mask).filter(i=>w.f[i]&&w.f[i].length);
+    // the accented forms the word has there; a single cell also accepts its spelling variants (рукой / рукою)
+    let tg=[...new Set(cs.flatMap(i=>w.f[i]).filter(v=>cs.length===1||loose(v)===loose(tok)))];
+    if(!tg.some(v=>loose(v)===loose(tok)))tg.push(tok.toLowerCase());
+    tg=[...tg.filter(v=>loose(v)===loose(tok)),...tg.filter(v=>loose(v)!==loose(tok))];
+    // every dictionary word this spelling could come from: the context has to decide
+    const cands=[...new Map((idx().get(loose(tok))||[]).filter(x=>x.pos!=='o'||loose(x.lemma)===loose(tok)).map(x=>[loose(x.lemma)+x.pos,x])).values()];
+    if(!cands.includes(w))cands.unshift(w);
+    const lem=[...new Set(cands.map(x=>accent(x.lemma)))];
+    const gap=`${esc(sen.slice(0,e.start))}<span class="gap">…</span>${esc(sen.slice(e.start+tok.length))}`;
+    const q={p,w,ex:e,tok,sen,cells:cs,hl:cs,targets:tg,answerText:tg,
+      prompt:`<div class="ask">Complete the sentence</div><div class="sent">${gap}</div><div class="note src c">— ${esc(b.work(e.sid))}</div><div class="ask qlab">${lem.length>1?`One of: ${lem.map(x=>`<b>${esc(x)}</b>`).join(' / ')} <span class="note">· the sentence tells which</span>`:`<b>${esc(lem[0])}</b>`}</div>${lem.length>1?'':meaning(w)}`};
+    if(S.answer==='choice'){
+      const keyf=S.stressStep?loose:skey;
+      const others=[];w.f.forEach((c,j)=>{if(!cs.includes(j))c.forEach(v=>others.push(v))});
+      for(const x of cands)if(x!==w)x.f.forEach(c=>c.forEach(v=>others.push(v)));
+      const ds=distinctPick(others,3,keyf,tg.map(keyf));
+      q.options=shuffle([{t:tg[0],ok:true},...ds.map(x=>({t:x,ok:false}))]);
+    }
+    return q;
+  }
+  if(T==='chapter'){
+    const q={p,w,raw:1,noStress:1,answerText:[w.en],check:v=>meaningOk(v,w.en),
+      prompt:`<div class="ask">What does it mean?</div><div class="big">${esc(accent(w.lemma))}</div><div>${posTags(w)}</div>`};
+    if(S.answer==='choice'){
+      const near=G.pool.length>=8?G.pool:W.filter(x=>x.pos===w.pos);
+      const ds=wrongs(w,near,3,x=>shortEn(x.en),[shortEn(w.en)]);
+      q.options=shuffle([{t:shortEn(w.en),ok:true,raw:1},...ds.map(x=>({t:shortEn(x.en),ok:false,raw:1}))]);
+    }
+    return q;
+  }
+  if(T==='lemma'){
+    const form=p.v;
+    const cands=(idx().get(loose(form))||[]).filter(x=>x.f.some(c=>c.some(y=>skey(y)===skey(form))));
+    if(!cands.includes(w))cands.unshift(w);
+    const hl=SLOTS[w.pos].filter(s=>w.f[s.i].some(y=>skey(y)===skey(form))).map(s=>s.i);
+    const q={p,w,hl,prompt:`<div class="ask">Dictionary form of</div><div class="big">${esc(accent(form))}</div><div>${posTags(w)}</div>`,
+      targets:cands.map(x=>x.lemma),answerText:cands.map(x=>x.lemma)};
+    if(S.answer==='choice'){
+      const avoid=cands.map(x=>loose(x.lemma));
+      const same=W.filter(x=>x.pos===w.pos&&x.rank<=Math.max(S.to,300));
+      const end=loose(w.lemma).slice(-2);
+      const near=same.filter(x=>loose(x.lemma).slice(-2)===end);
+      const ds=distinctPick(near.length>30?near:same,3,x=>loose(x.lemma),avoid);
+      q.options=shuffle([{t:w.lemma,ok:true},...ds.map(x=>({t:x.lemma,ok:false}))]);
+    }
+    return q;
+  }
+  if(T==='pwhich'){
+    const me=PAT[w.pt],k=npatN(),last=s=>loose(s).slice(-1);
+    const others=shuffle(PAT.slice(0,k).filter(x=>x!==me));
+    // close patterns first: same gender and the same last letter, then same gender
+    const l3=s=>loose(s).slice(-3);
+    const tiers=w.pos==='v'?[others.filter(x=>l3(x.m.lemma)===l3(w.lemma)),others.filter(x=>loose(x.m.lemma).slice(-2)===loose(w.lemma).slice(-2)),others]
+      :[others.filter(x=>x.m.g===w.g&&last(x.m.lemma)===last(w.lemma)),others.filter(x=>x.m.g===w.g),others];
+    const ds=[];for(const t of tiers)for(const x of t)if(ds.length<3&&!ds.includes(x))ds.push(x);
+    return {p,w,raw:1,noStress:1,answerText:[patKey(me)],
+      prompt:`<div class="ask">${w.pos==='v'?'Conjugates':'Declines'} like which model? <span class="note">(${KEYN()})</span></div><div class="big">${esc(accent(w.lemma))}</div><div>${posTags(w)}</div>${meaning(w)}`,
+      options:shuffle([{t:patKey(me),ok:true,raw:1},...ds.map(x=>({t:patKey(x),ok:false,raw:1}))])};
+  }
+  if(T==='xwhich'){
+    const me=XF[w.xc.fam],used=new Set(W.filter(x=>x.xc&&x.pos===w.pos).map(x=>x.xc.fam));
+    const ds=shuffle(XF.filter(x=>x!==me&&used.has(x.i))).slice(0,3);
+    return {p,w,raw:1,noStress:1,answerText:[me.t],
+      prompt:`<div class="ask">What kind of exception is it?</div><div class="big">${esc(accent(w.lemma))}</div><div>${posTags(w)}</div>${meaning(w)}`,
+      options:shuffle([{t:me.t,ok:true,raw:1},...ds.map(x=>({t:x.t,ok:false,raw:1}))])};
+  }
+  if(T==='xform'){
+    const i=p.slot,vs=w.f[i];const [en,ru]=slotLabel(w,i);
+    const q={p,w,hl:[i],targets:vs,answerText:vs,
+      prompt:`<div class="big">${esc(accent(w.lemma))}</div><div>${posTags(w)}</div>${meaning(w)}<div class="ask qlab"><b>${esc(en)}</b></div>`};
+    if(S.answer==='choice'){
+      const keyf=stressOn?loose:skey,reg=w.xc.regs[i];
+      const others=[];w.f.forEach((c,j)=>{if(j!==i)c.forEach(v=>others.push(v))});
+      const ds=reg&&!vs.map(keyf).includes(keyf(reg))?[reg]:[];
+      ds.push(...distinctPick(others,3-ds.length,keyf,[...vs,...ds].map(keyf)));
+      if(ds.length<3){  // indeclinable: made-up case endings as the wrong answers
+        const l=w.lemma,st=/[аеёиоуыэюя]'?$/.test(l)?l.replace(/[аеёиоуыэюя]('?)$/,''):l,pre=l.includes("'")&&!/'$/.test(l)?st:st;
+        const fake=['а','у','ом','е','ы','ой'].map(e=>pre+e).filter(x=>!ds.map(keyf).includes(keyf(x))&&!vs.map(keyf).includes(keyf(x)));
+        ds.push(...shuffle(fake).slice(0,3-ds.length));
+      }
+      q.options=shuffle([{t:rnd(vs),ok:true},...ds.map(x=>({t:x,ok:false}))]);
+    }
+    return q;
+  }
+  if(T==='panalog'){
+    const m=PAT[w.pt].m,i=p.slot,vs=w.f[i];const [en,ru]=slotLabel(w,i);
+    const q={p,w,hl:[i],targets:vs,answerText:vs,
+      hint:1,prompt:`<div class="big">${esc(accent(w.lemma))} → ?</div><div>${posTags(w)}</div>${meaning(w)}<div class="ask qlab"><b>${esc(en)}</b></div>`};
+    if(S.answer==='choice'){
+      const keyf=stressOn?loose:skey;
+      const others=[];w.f.forEach((c,j)=>{if(j!==i)c.forEach(v=>others.push(v))});
+      const ds=distinctPick(others,3,keyf,vs.map(keyf));
+      q.options=shuffle([{t:rnd(vs),ok:true},...ds.map(x=>({t:x,ok:false}))]);
+    }
+    return q;
+  }
+  if(T==='pall'){
+    const cs=pallCells(w);
+    return {p,w,noStress:1,answerText:[],hint:!!patOf(w)&&!w.xc,pa:{queue:cs.slice(),ok:new Set(),miss:new Set(),last:''}};
+  }
+  if(T==='produce'){
+    const vs=w.f[p.slot];const [en,ru]=slotLabel(w,p.slot);
+    const q={p,w,hl:[p.slot],hint:!!patOf(w)&&!w.xc,prompt:`<div class="big">${esc(accent(w.lemma))}</div><div>${posTags(w)}</div>${meaning(w)}<div class="ask qlab"><b>${esc(en)}</b></div>`,
+      targets:vs,answerText:vs};
+    if(S.answer==='choice'){
+      const correct=vs[Math.floor(Math.random()*vs.length)];
+      const keyf=stressOn?loose:skey;
+      const others=[];w.f.forEach((c,i)=>{if(i!==p.slot)c.forEach(v=>others.push(v))});
+      const ds=distinctPick(others,3,keyf,vs.map(keyf));
+      q.options=shuffle([{t:correct,ok:true},...ds.map(x=>({t:x,ok:false}))]);
+    }
+    return q;
+  }
+  if(T==='vocab'){
+    let same=W.filter(x=>x.pos===w.pos&&Math.abs(x.rank-w.rank)<800);if(same.length<20)same=W.filter(x=>x.pos===w.pos);
+    if(S.dir==='ru'){
+      const ds=wrongs(w,same,3,x=>shortEn(x.en),[shortEn(w.en)]);
+      return {p,w,prompt:`<div class="ask">What does this mean?</div><div class="big">${esc(accent(w.lemma))}</div><div>${posTags(w)}</div>`,
+        options:shuffle([{t:shortEn(w.en),ok:true,raw:1},...ds.map(x=>({t:shortEn(x.en),ok:false,raw:1}))]),answerText:[w.en],raw:1,noStress:1};
+    }
+    const syn=W.filter(x=>x.pos===w.pos&&shortEn(x.en)===shortEn(w.en));
+    const q={p,w,prompt:`<div class="ask">In Russian</div><div class="big en">${esc(shortEn(w.en))}</div><div>${posTags(w)}</div>`,targets:syn.map(x=>x.lemma),answerText:syn.map(x=>x.lemma)};
+    if(S.answer==='choice'){const ds=wrongs(w,same,3,x=>loose(x.lemma),syn.map(x=>loose(x.lemma)));q.options=shuffle([{t:w.lemma,ok:true},...ds.map(x=>({t:x.lemma,ok:false}))])}
+    return q;
+  }
+  if(T==='aspect'){
+    const other=w.asp==='p'?'imperfective':'perfective';
+    const q={p,w,prompt:`<div class="ask">The <b>aspect partner</b> (other aspect) of</div><div class="big">${esc(accent(w.lemma))}</div><div>${posTags(w)}</div>${meaning(w)}`,targets:w.partner,answerText:w.partner};
+    if(S.answer==='choice')q.options=partnerOpts(w);
+    return q;
+  }
+  if(T==='identify'){
+    const form=p.v;
+    const correct=new Set(SLOTS[w.pos].filter(s=>w.f[s.i].some(y=>skey(y)===skey(form))).map(s=>s.i));
+    return {p,w,correct,prompt:`<div class="ask">Tick <b>every</b> form this can be</div><div class="big">${esc(accent(form))}</div><div>${posTags(w)} from <b>${esc(accent(w.lemma))}</b></div>${meaning(w)}`};
+  }
+  if(T==='stress'){
+    const [en,ru]=slotLabel(w,p.slot);
+    const same=w.f[p.slot].filter(v=>loose(v)===loose(p.v));
+    return {p,w,hl:[p.slot],stressOnly:same,prompt:`<div class="ask">Where is the stress? <b>${esc(plain(w.lemma))}</b> · <b>${esc(en)}</b></div>${meaning(w)}`};
+  }
+}
+
+/* ---------- "All forms": the word's whole table, one cell at a time ---------- */
+// nouns: every case but the nominative singular (that is the word itself); verbs: all 12 forms
+// the dictionary form itself is never asked; in Conjugation / Declension the setup's form filters apply
+function pallCells(w){return SLOTS[w.pos].filter(s=>w.f[s.i]&&w.f[s.i].length&&!(w.pos!=='v'&&s.i===0)&&(mode==='pattern'||allowed(w,s))).map(s=>s.i)}
+const pallStress=()=>S.stressStep&&MODES.find(m=>m.id===mode).stress;
+function renderPall(){
+  const q=Q,w=q.w,a=q.pa,cur=a.queue[0],total=pallCells(w).length,left=new Set(a.queue).size,st=pallStress();
+  const head=`<div class="ask">All forms of <b>${esc(accent(w.lemma))}</b> <span class="note">· ${total-left} of ${total} done${a.miss.size?' · misses come back':''}</span></div>`;
+  if(cur==null){q.options=null;$('q').innerHTML=head+`<div class="big">${esc(accent(w.lemma))}</div><div>${posTags(w)}</div>${meaning(w)}<div id="pallFb">${a.last}</div><div id="after"></div>`;return}
+  const [en,ru]=slotLabel(w,cur);
+  let h=head+`<div class="big">${esc(accent(w.lemma))} → ?</div><div>${posTags(w)}</div>${meaning(w)}<div class="ask qlab"><b>${esc(en)}</b></div>`;
+  if(S.answer==='choice'){
+    const vs=w.f[cur],keyf=st?loose:skey,others=[];w.f.forEach((c,j)=>{if(j!==cur)c.forEach(v=>others.push(v))});
+    const ds=distinctPick(others,3,keyf,vs.map(keyf));
+    q.options=shuffle([{t:rnd(vs),ok:true},...ds.map(x=>({t:x,ok:false}))]);
+    h+=`<div class="opts">${q.options.map((o,k)=>`<button class="opt" data-opt="${k}"><kbd>${k+1}</kbd><span>${esc(st?plain(o.t):accent(o.t))}</span></button>`).join('')}</div>`;
+  }else{q.options=null;h+=`<form class="typ" id="typ"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" lang="ru" placeholder="Type in Russian" aria-label="Your answer"><button class="primary">Check</button></form>`}
+  h+=`<div id="pallFb">${a.last}</div><div id="stressArea"></div>`;
+  if(q.hint)h+=hintHtml();
+  h+=`<div id="after"></div>`;
+  $('q').innerHTML=h;Q.steps=[];q.busy=false;
+  const i=$('ans');if(i)i.focus();
+}
+function pallAnswer(ok,form){
+  const q=Q,a=q.pa;if(q.busy||q.done)return;
+  const cur=a.queue[0],w=q.w,[en]=slotLabel(w,cur),st=pallStress();
+  if(!ok){a.queue.shift();a.miss.add(cur);a.queue.push(cur);
+    a.last=`<div class="fb bad">Not quite. ${esc(en)}: <b>${formsText(w,cur)}</b> <span class="note">· it comes back</span></div>`;return pallGo()}
+  a.queue.shift();a.ok.add(cur);
+  const vs=w.f[cur].filter(v=>loose(v)===loose(form||w.f[cur][0])),sv=vs.find(stressable);
+  if(st&&sv){  // lock the answer, then tap the stressed vowel before moving on
+    q.busy=true;$('q').querySelectorAll('.opt').forEach(b=>{b.disabled=true;const o=q.options[+b.dataset.opt];if(o.ok)b.classList.add('ok')});
+    const inp=$('ans');if(inp){inp.readOnly=true;inp.classList.add('ok')}
+    $('pallFb').innerHTML='';a.last='';
+    Q.steps=[()=>pallGo()];stressStep(sv,vs,false);return}
+  a.last='';pallGo();
+}
+function pallGo(){
+  const q=Q,a=q.pa;
+  if(a.queue.length){const open=$('hint')&&$('hint').innerHTML;renderPall();if(open)showHint();return}
+  // every form cleared: the word counts as right if none was missed
+  q.done=true;q.missCells=[...a.miss];q.answerText=q.missCells.map(i=>slotLabel(q.w,i)[0]+': '+q.w.f[i].join(' / '));
+  renderPall();mark(!a.miss.size);
+  $('after').innerHTML=`<div class="fb ${a.miss.size?'bad':'ok'}">${a.miss.size?`All forms cleared, with ${a.miss.size} miss${a.miss.size>1?'es':''} (marked in the table below).`:'Every form right first time.'}</div>`;
+  Q.steps=[];addAspStep();runSteps();
+}
+// the model word's full table, behind a button
+function hintHtml(){const v=Q.w.pos==='v';return `<div class="hintw"><button type="button" class="ghost" id="hintBtn">Show the model's ${v?'conjugation':'declension'} table</button><div id="hint"></div></div>`}
+function showHint(){
+  const el=$('hint'),w=Q.w,pt=patOf(w);if(!el||!pt)return;
+  if(el.innerHTML){el.innerHTML='';$('hintBtn').textContent=`Show the model's ${w.pos==='v'?'conjugation':'declension'} table`;return}
+  const m=pt.m,cur=T==='pall'?Q.pa.queue[0]:Q.p.slot;
+  $('hintBtn').textContent='Hide the table';
+  el.innerHTML=`<p class="note">${w.pos==='v'?'Conjugates':'Declines'} like <b>${esc(accent(m.lemma))}</b> · ${esc(patName(pt))}</p>`+paradigm(m,i=>({cls:(i===cur?'hl':'')+(m.f[i].length?'':' na'),html:formsText(m,i)}));
+}
+
+/* ---------- paradigm tables ---------- */
+function paradigm(w,cell,hide){
+  const td=i=>{const c=cell(i);return `<td class="${c.cls}">${c.html}</td>`};
+  const head=a=>`<thead><tr>${a.map(x=>`<th>${x}</th>`).join('')}</tr></thead>`;
+  const cH=c=>`${CASE_EN[c].slice(0,1).toUpperCase()+CASE_EN[c].slice(1,c==='inst'?5:3)}. <span>${CASE_RU[c]}</span>`;
+  if(w.pos==='n')return `<div class="scroll"><table class="pt">${head(['','Singular','Plural'])}<tbody>${CASES.map((c,k)=>`<tr><th>${cH(c)}</th>${td(k)}${td(6+k)}</tr>`).join('')}</tbody></table></div>`;
+  if(w.pos==='v'){
+    const T=tense(w);
+    return `<div class="grids">
+      <div><h4>${hide||T==='both'?'Present / future':T==='future'?'Future':'Present'}</h4><div class="scroll"><table class="pt">${head(['','Singular','Plural'])}<tbody>${[0,1,2].map(k=>`<tr><th>${['1st','2nd','3rd'][k]} · ${PERS[k]} / ${PERS[k+3]}</th>${td(k)}${td(k+3)}</tr>`).join('')}</tbody></table></div></div>
+      <div><h4>Past</h4><div class="scroll"><table class="pt">${head(['Masc.','Fem.','Neut.','Plural'])}<tbody><tr>${[6,7,8,9].map(td).join('')}</tr></tbody></table></div></div>
+      <div><h4>Imperative</h4><div class="scroll"><table class="pt">${head(['Singular (ты)','Plural (вы)'])}<tbody><tr>${td(10)}${td(11)}</tr></tbody></table></div></div></div>`;
+  }
+  return `<div class="scroll"><table class="pt">${head(['','Masc.','Fem.','Neut.','Plural'])}<tbody>${CASES.map((c,k)=>`<tr><th>${cH(c)}</th>${[0,1,2,3].map(g=>td(k*4+g)).join('')}</tr>`).join('')}
+    <tr><th>Short</th>${[24,25,26,27].map(td).join('')}</tr><tr><th>Comparative</th><td colspan="4" class="${cell(28).cls}">${cell(28).html}</td></tr></tbody></table></div>`;
+}
+// a noun and its pattern's model word side by side
+function pairTable(w,m,hl){
+  if(w.pos==='v'){  // present on the left; past and imperative on the right
+    const td=(x,i,cls='')=>`<td class="${cls}${hl.includes(i)?' hl':''}">${formsText(x,i)}</td>`;
+    const L=['я','ты','он','мы','вы','они'],Rl=['он','она','оно','они','ты!','вы!'];
+    return `<div class="scroll"><table class="pt pair"><thead><tr><th></th><th>${esc(accent(w.lemma))}</th><th class="mdl">${esc(accent(m.lemma))}</th><th></th><th>${esc(accent(w.lemma))}</th><th class="mdl">${esc(accent(m.lemma))}</th></tr>
+      <tr><th></th><th colspan="2">${({future:'буд. вр.',both:'наст./буд. вр.'})[tense(w)]||'наст. вр.'}</th><th></th><th colspan="2">прош. вр. · пов. накл.</th></tr></thead><tbody>${L.map((l,k)=>`<tr><th>${l}</th>${td(w,k)}${td(m,k,'mdl')}<th>${Rl[k]}</th>${td(w,6+k)}${td(m,6+k,'mdl')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  const cH=c=>`${CASE_RU[c]}`,td=(x,i,cls='')=>`<td class="${cls}${hl.includes(i)?' hl':''}">${formsText(x,i)}</td>`;
+  return `<div class="scroll"><table class="pt pair"><thead><tr><th></th><th>${esc(accent(w.lemma))}</th><th class="mdl">${esc(accent(m.lemma))}</th><th>${esc(accent(w.lemma))}</th><th class="mdl">${esc(accent(m.lemma))}</th></tr>
+    <tr><th></th><th colspan="2">ед. ч.</th><th colspan="2">мн. ч.</th></tr></thead><tbody>${CASES.map((c,k)=>`<tr><th>${cH(c)}</th>${td(w,k)}${td(m,k,'mdl')}${td(w,6+k)}${td(m,6+k,'mdl')}</tr>`).join('')}</tbody></table></div>`;
+}
+const formsText=(w,i)=>w.f[i].length?w.f[i].map(v=>esc(accent(v))).join(' / '):'—';
+function reveal(q){
+  const w=q.w,listed=q.raw&&w.en===q.answerText[0];
+  let h=`<div class="reveal">`;
+  h+=`<div class="lem"><b>${esc(accent(w.lemma))}</b> <span class="note">${POS_RU[w.pos]}${w.pos==='v'&&w.asp?', '+aspRu(w):''}${w.pos==='n'&&w.g?', '+GEN_RU[w.g]:''}</span> <span class="rank" title="Overall frequency rank">${rankTxt(w)}</span></div>${listed?'':meaningsHtml(w.en,null)}`;
+  if(w.pos==='v')h+=`<div class="note">${aspNote(w)}</div>`;
+  if((T==='xwhich'||T==='xform')&&w.xc){
+    const f=XF[w.xc.fam],np=PAT[w.xc.near],dc=xCells(w);
+    h+=`<div class="note"><b>${esc(f.t)}</b> — ${esc(f.n)}</div>`;
+    if(np){h+=`<div class="note">Next to the nearest regular pattern, ${esc(patName(np))}${dc.length?'; the cells that break it are marked':''}:</div>`+pairTable(w,np.m,[...new Set([...dc,...(q.hl||[])])])}
+    else{const hl=new Set(q.hl||[]);h+=paradigm(w,i=>({cls:(hl.has(i)?'hl':'')+(w.f[i].length?'':' na'),html:formsText(w,i)}))}
+  }
+  else if(T==='pall'&&w.xc&&(w.pos==='n'||w.pos==='v')){const f=famOf(w),np=PATS[w.pos][w.xc.near];h+=`<div class="note"><b>${esc(f.t)}</b> — ${esc(f.n)}</div>`;if(np)h+=`<div class="note">Next to ${esc(patName(np))}:</div>`+pairTable(w,np.m,[...new Set([...xCells(w),...(q.missCells||[])])])}
+  else if(T==='pall'&&patOf(w)){const pt=patOf(w);h+=`<div class="note">${esc(patName(pt))}</div>`+pairTable(w,pt.m,q.missCells||[])}
+  else if((T==='pwhich'||T==='panalog')&&PAT[w.pt]){const m=PAT[w.pt].m;h+=`<div class="note">${esc(patName(PAT[w.pt]))}</div>`+pairTable(w,m,q.hl||[])}
+  else if(T!=='vocab'&&T!=='aspect'&&T!=='identify'&&T!=='chapter'&&w.f.length){const hl=new Set(q.hl||q.missCells||[]);
+    if(T==='produce'||T==='stress'||T==='lemma'){const pt=patOf(w),f=famOf(w);if(f)h+=`<div class="note">Исключение: <b>${esc(f.t)}</b> — ${esc(f.n)}</div>`;else if(pt)h+=`<div class="note">${esc(patName(pt))}</div>`}h+=paradigm(w,i=>({cls:(hl.has(i)?'hl':'')+(w.f[i].length?'':' na'),html:formsText(w,i)}))}
+  return h+'</div>';
+}
+
+/* ---------- session ---------- */
+let G=null,Q=null;
+function startGame(items){
+  const pool=poolFor();
+  // "All words": every word of the selection once; misses come back until right
+  const all=mode==='chapter'||S.len===-1;
+  if(all&&!items){items=[];for(const w of shuffle(pool)){T=taskOf();let p=pickFor(w);if(!p&&isGram()){T=T==='produce'?'identify':'produce';p=pickFor(w)}if(p){p.T=T;items.push(p)}}}
+  G={pool,asked:0,len:items?items.length:(S.len||Infinity),fixed:items||null,retry:[],ok:0,bad:0,sOk:0,sBad:0,aOk:0,aBad:0,pOk:0,pBad:0,fOk:0,fBad:0,mist:[],untilRight:all,cleared:0};
+  $('gTitle').textContent=MODES.find(m=>m.id===mode).name;
+  show('game');next();
+}
+function next(){
+  let p=null,isRetry=false;
+  if(G.cur){p=G.cur.p;isRetry=G.cur.retry;T=p.T;G.cur=null;Q=build(p);Q.retry=isRetry;Q.done=false;renderQ();count(isRetry);saveRun();return}
+  const due=G.retry.findIndex(r=>r.due<=G.asked||G.asked>=G.len);
+  if(due>=0){p=G.retry.splice(due,1)[0].p;isRetry=true;T=p.T}
+  else if(G.asked<G.len){if(G.fixed){p=G.fixed[G.asked];T=p.T}else{T=taskOf();p=pickItem(G.pool);if(!p&&isGram()){T=T==='produce'?'identify':'produce';p=pickItem(G.pool)}if(p)p.T=T}G.asked++}
+  if(!p){finish();return}
+  Q=build(p);Q.retry=isRetry;Q.done=false;
+  renderQ();count(isRetry);saveRun();
+}
+function count(isRetry){
+  if(G.untilRight){
+    $('gCount').textContent=`${(G.len-G.cleared).toLocaleString('en')} left of ${G.len.toLocaleString('en')} · ✓ ${G.ok} ✗ ${G.bad}`+(isRetry?' · again':'');
+    $('gProg').style.width=`${100*G.cleared/G.len}%`;return}
+  $('gCount').textContent=(G.len===Infinity?`${G.asked}`:`${G.asked} / ${G.len}`)+` · ✓ ${G.ok} ✗ ${G.bad}`+(isRetry?' · review':'');
+  $('gProg').style.width=G.len===Infinity?'0':`${100*G.asked/G.len}%`;
+}
+function renderQ(){
+  if(T==='pall'){renderPall();return}
+  const q=Q;let h=q.prompt;
+  if(T==='identify'){
+    h+=`<div style="margin-top:14px">${paradigm(q.w,i=>({cls:'pick',html:`<button type="button" data-cell="${i}" aria-pressed="false" ${q.w.f[i].length?'':'disabled'} aria-label="${esc(slotLabel(q.w,i)[0])}">${q.w.f[i].length?'':'—'}</button>`}),true)}</div>
+      <div class="next"><button class="primary" id="check">Check</button></div>`;
+  }else if(T==='stress'){
+    h+=`<div id="stressArea"></div>`;
+  }else if(q.options){
+    const stressOn=S.stressStep&&!q.noStress&&MODES.find(m=>m.id===mode).stress;
+    h+=`<div class="opts">${q.options.map((o,k)=>`<button class="opt" data-opt="${k}"><kbd>${k+1}</kbd><span>${esc(o.raw?o.t:(stressOn?plain(o.t):accent(o.t)))}</span></button>`).join('')}</div>`;
+  }else{
+    const en=T==='chapter';
+    h+=`<form class="typ" id="typ"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${en?'en':'ru'}" placeholder="${en?'Meaning in English':'Type in Russian'}" aria-label="Your answer"><button class="primary">Check</button></form>`;
+  }
+  if(q.hint)h+=hintHtml();
+  h+=`<div id="after"></div>`;
+  $('q').innerHTML=h;
+  Q.steps=[];if(T==='stress')stressStep(q.stressOnly[0],q.stressOnly,true);
+  const a=$('ans');if(a)a.focus();
+}
+function mark(ok){
+  if(ok&&G.untilRight)G.cleared++;
+  if(Q.retry){if(!ok&&G.untilRight)G.retry.push({p:Q.p,due:G.asked+4})}else
+  if(ok)G.ok++;else{G.bad++;G.retry.push({p:Q.p,due:G.asked+3});G.mist.push(Q)}
+  Q.marked=true;count(Q.retry);saveRun();
+}
+function answerChoice(k){
+  if(T==='pall'){if(Q.options)pallAnswer(!!Q.options[k].ok,Q.options[k].t);return}
+  if(Q.done)return;Q.done=true;
+  const o=Q.options[k];mark(o.ok);
+  document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(Q.options[j].ok)b.classList.add('ok');else if(j===k)b.classList.add('bad')});
+  afterAnswer(o.ok,o.ok?o.t:Q.options.find(x=>x.ok).t);
+}
+function answerTyped(){
+  if(T==='pall'){const v=$('ans').value;if(!v.trim())return;const vs=Q.w.f[Q.pa.queue[0]];const hit=vs.find(t=>loose(t)===loose(v));pallAnswer(!!hit,hit);return}
+  if(Q.done)return;const inp=$('ans');const val=inp.value;if(!val.trim())return;
+  Q.done=true;inp.readOnly=true;
+  const hit=Q.check?Q.check(val):Q.targets.find(t=>loose(t)===loose(val));
+  inp.classList.add(hit?'ok':'bad');mark(!!hit);
+  afterAnswer(!!hit,hit||(Q.targets?Q.targets[0]:''));
+}
+function afterAnswer(ok,form){
+  if(T==='sent'){const g=document.querySelector('#q .sent .gap');if(g){g.className='filled';g.textContent=Q.tok}}
+  const q=Q,stressOn=S.stressStep&&!q.noStress&&MODES.find(m=>m.id===mode).stress;
+  const ans=q.answerText.map(x=>q.raw?esc(x):esc(stressOn?plain(x):accent(x))).join(' / ');
+  const fb=q.raw&&q.w.en===q.answerText[0]
+    ?`${ok?'Correct.':'Not quite.'} ${ok&&q.options?'':''}All meanings:${meaningsHtml(q.w.en,ok?form:null)}`
+    :`${ok?'Correct':'Not quite. Answer:'} ${ok?'':`<b>${ans}</b>`}`;
+  $('after').innerHTML=`<div class="fb ${ok?'ok':'bad'}" id="fbox">${fb}${!ok&&Q.check?' <button type="button" class="ghost" id="override">I was right</button>':''}</div><div id="stressArea"></div>`;
+  if(stressOn&&!q.raw){
+    const variants=[...q.targets].filter(t=>loose(t)===loose(form));
+    if(variants.some(stressable))Q.steps.push(()=>stressStep(variants.find(stressable),variants,false));
+  }
+  if(T==='sent')addFormStep();addAspStep();runSteps();
+}
+// what the end-of-question card says about a verb's aspect
+function aspNote(w){
+  if(w.partner.length)return `Aspect partner: ${w.partner.map(x=>esc(accent(x))).join(', ')}`;
+  if(w.asp==='b')return `Двувидово́й (biaspectual): the same verb is both imperfective and perfective, so it has no partner${w.f[0]&&w.f[0][0]?`; ${esc(accent(w.f[0][0]))} is present or future by context`:''}.`;
+  if(w.asp==='h')return 'Imperfective in one meaning, perfective in another (homonyms); no single partner.';
+  return `${aspName(w)[0].toUpperCase()+aspName(w).slice(1)} (${aspRu(w)}); no aspect partner in the dictionary.`;
+}
+function partnerOpts(w){
+  const wantAsp=w.asp==='p'?'i':'p';
+  const stem=loose(w.lemma).replace(/(ся|сь)$/,'').slice(0,-3);
+  const verbs=W.filter(x=>x.pos==='v'&&x.asp===wantAsp&&x!==w);
+  const near=stem.length>=3?verbs.filter(x=>loose(x.lemma).includes(stem)):[];
+  const avoid=[...w.partner,w.lemma].map(loose);
+  let ds=distinctPick(near,3,x=>loose(x.lemma),avoid);
+  if(ds.length<3)ds=ds.concat(distinctPick(verbs,3-ds.length,x=>loose(x.lemma),avoid.concat(ds.map(x=>loose(x.lemma)))));
+  return shuffle([{t:w.partner[0],ok:true},...ds.map(x=>({t:x.lemma,ok:false}))]);
+}
+function addFormStep(){if(T==='sent'&&S.formStep!==false&&Q.cells.length===1)Q.steps.push(formStep)}
+// "which form is it here?": the other cells spelled the same way are the first wrong answers (кни́ги: род. ед. or им. мн.)
+function formStep(){
+  const w=Q.w,c=Q.cells[0],lab=i=>slotLabel(w,i)[0],same=[],rest=[];
+  w.f.forEach((f,i)=>{if(i===c||!f.length||lab(i)===lab(c))return;(f.some(v=>loose(v)===loose(Q.tok))?same:rest).push(i)});
+  const pick=[...shuffle(same),...shuffle(rest)].filter((i,k,a)=>a.findIndex(j=>lab(j)===lab(i))===k).slice(0,3);
+  Q.fOpts=shuffle([{t:lab(c),ok:true},...pick.map(i=>({t:lab(i),ok:false}))]);
+  $('after').insertAdjacentHTML('beforeend',`<div class="stressbox" id="fBox"><div class="ask">Which form is <b>${esc(Q.tok.toLowerCase())}</b> in this sentence?</div><div class="opts">${Q.fOpts.map((o,k)=>`<button class="opt" data-fopt="${k}"><kbd>${k+1}</kbd><span>${esc(o.t)}</span></button>`).join('')}</div></div>`);
+  Q.fOpen=true;
+}
+function answerForm(k){
+  if(!Q.fOpen)return;Q.fOpen=false;const o=Q.fOpts[k];
+  document.querySelectorAll('[data-fopt]').forEach((b,j)=>{b.disabled=true;if(Q.fOpts[j].ok)b.classList.add('ok');else if(j===k)b.classList.add('bad')});
+  if(!Q.retry){if(o.ok)G.fOk++;else{G.fBad++;Q.formMiss=true;if(!G.mist.includes(Q))G.mist.push(Q)}}
+  saveRun();runSteps();
+}
+function addAspStep(){
+  if(S.aspStep&&M().asp&&Q.w.pos==='v'&&/^(i|p|i\*)$/.test(Q.w.asp))Q.steps.push(aspStep);
+  if(S.ptnStep&&M().partner&&Q.w.pos==='v')Q.steps.push(Q.w.partner.length&&/^[ip]$/.test(Q.w.asp)?ptnStep:()=>{$('after').insertAdjacentHTML('beforeend',`<div class="stressbox"><div class="ask">Other aspect</div><div class="note">${aspNote(Q.w)}</div></div>`);runSteps()});
+}
+// last step: the partner verb of the other aspect, then its stress
+function ptnStep(){
+  const w=Q.w,other=w.asp==='p'?'imperfective':'perfective',st=S.stressStep&&M().stress;
+  let h=`<div class="stressbox" id="ptnBox"><div class="ask">Now the other aspect: the <b>${other}</b> partner of <b>${esc(accent(w.lemma))}</b></div>`;
+  if(S.answer==='choice'){Q.pOpts=partnerOpts(w);h+=`<div class="opts">${Q.pOpts.map((o,k)=>`<button class="opt" data-ptn="${k}"><kbd>${k+1}</kbd><span>${esc(st?plain(o.t):accent(o.t))}</span></button>`).join('')}</div>`}
+  else{Q.pOpts=null;h+=`<form class="typ" id="ptnTyp"><input id="ptnAns" autocomplete="off" autocapitalize="off" spellcheck="false" lang="ru" placeholder="Type in Russian" aria-label="The other-aspect verb"><button class="primary">Check</button></form>`}
+  $('after').insertAdjacentHTML('beforeend',h+`<div id="ptnFb"></div></div>`);
+  Q.ptnOpen=true;const f=$('ptnAns')||document.querySelector('[data-ptn]');if(f)f.focus();
+}
+function answerPtn(k,typed){
+  if(!Q.ptnOpen)return;
+  const w=Q.w;let ok,form;
+  if(Q.pOpts){const o=Q.pOpts[k];ok=o.ok;form=ok?o.t:Q.pOpts.find(x=>x.ok).t;
+    document.querySelectorAll('[data-ptn]').forEach((b,j)=>{b.disabled=true;if(Q.pOpts[j].ok)b.classList.add('ok');else if(j===k)b.classList.add('bad')})}
+  else{if(!typed.trim())return;const hit=w.partner.find(t=>loose(t)===loose(typed));ok=!!hit;form=hit||w.partner[0];
+    const i=$('ptnAns');i.readOnly=true;i.classList.add(ok?'ok':'bad')}
+  Q.ptnOpen=false;
+  if(!Q.retry){if(ok)G.pOk++;else{G.pBad++;Q.ptnMiss=true;if(!G.mist.includes(Q))G.mist.push(Q)}}
+  $('ptnFb').innerHTML=ok?'':`<div class="fb bad">Not quite: <b>${w.partner.map(x=>esc(accent(x))).join(' / ')}</b></div>`;
+  saveRun();
+  const st=S.stressStep&&M().stress,vs=w.partner.filter(x=>loose(x)===loose(form)),sv=vs.find(stressable);
+  if(st&&sv){  // a fresh tap-the-vowel box, so the earlier one keeps its result
+    ['stressArea','letters','sMsg'].forEach(id=>{const e=$(id);if(e)e.removeAttribute('id')});
+    $('ptnBox').insertAdjacentHTML('beforeend','<div id="stressArea"></div>');
+    stressStep(sv,vs,false);
+  }else runSteps();
+}
+function runSteps(){const f=Q.steps.shift();if(f)f();else showNext()}
+function aspStep(){
+  const w=Q.w;
+  $('after').insertAdjacentHTML('beforeend',`<div class="stressbox" id="aspBox"><div class="ask">Aspect of <b>${esc(accent(w.lemma))}</b>?</div><div class="opts">${[['i','Imperfective','несов. вид'],['p','Perfective','сов. вид']].map(([k,e,r],j)=>`<button class="opt" data-asp="${k}"><kbd>${j+1}</kbd><span>${e} <span class="note">${r}</span></span></button>`).join('')}</div></div>`);
+  Q.aspOpen=true;const b=document.querySelector('[data-asp]');if(b)b.focus();
+}
+function answerAsp(k){
+  if(!Q.aspOpen)return;Q.aspOpen=false;
+  const right=Q.w.asp==='p'?'p':'i',ok=k===right;
+  document.querySelectorAll('[data-asp]').forEach(b=>{b.disabled=true;if(b.dataset.asp===right)b.classList.add('ok');else if(b.dataset.asp===k)b.classList.add('bad')});
+  if(!Q.retry){if(ok)G.aOk++;else{G.aBad++;Q.aspMiss=true;if(!G.mist.includes(Q))G.mist.push(Q)}}
+  saveRun();runSteps();
+}
+// tap-the-vowel; keep going until correct
+function stressStep(form,variants,standalone){
+  const pl=plain(form);
+  const okPos=new Set();
+  for(const v of variants){let n=0;for(let i=0;i<v.length;i++){if(v[i]==="'"){okPos.add(n-1)}else n++}}
+  const chars=[...pl];
+  $('stressArea').innerHTML=`<div class="stressbox"><div class="ask">${standalone?'Tap the stressed vowel':'Now the stress: tap the stressed vowel'}</div><div class="letters" id="letters">${chars.map((c,i)=>VOWELS.includes(c)?`<button type="button" data-v="${i}" aria-label="${c}, letter ${i+1}">${c}</button>`:`<span>${c}</span>`).join('')}</div><div id="sMsg" class="note"></div></div>`;
+  let tries=0;
+  $('letters').onclick=e=>{
+    const b=e.target.closest('button[data-v]');if(!b||b.disabled)return;
+    tries++;const i=+b.dataset.v;
+    if(okPos.has(i)){
+      b.classList.add('yes');document.querySelectorAll('#letters button').forEach(x=>x.disabled=true);
+      if(!Q.retry){if(tries===1)G.sOk++;else G.sBad++}
+      if(standalone){mark(tries===1)}
+      if(tries>1&&!standalone)Q.stressMiss=true;
+      $('sMsg').textContent=tries===1?'Right on the first try.':`Got it after ${tries} taps.`;
+      if(standalone)$('after').innerHTML=`<div class="fb ${tries===1?'ok':'bad'}"><b>${esc(accent(form))}</b></div>`;
+      runSteps();
+    }else{b.classList.add('no');b.disabled=true}
+  };
+  const first=document.querySelector('#letters button');if(first)first.focus();
+}
+function showNext(){
+  $('after').insertAdjacentHTML('beforeend',`<div class="next"><button class="primary" id="nextBtn">Next →</button><span class="note">Enter</span></div>${reveal(Q)}`);
+  Q.ready=true;$('nextBtn').focus();
+}
+// WaniKani-style lenient meaning check against the comma-separated English glosses
+const normEn=s=>s.toLowerCase().replace(/\(.*?\)/g,' ').replace(/[^a-z' -]/g,' ').replace(/\b(to|a|an|the|be|oneself|one's|smth|smb|something|somebody|someone|sth|sb)\b/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+function meaningOk(input,en){
+  const v=normEn(input);if(!v)return null;
+  const tol=n=>n<=3?0:n<=5?1:n<=9?2:3;
+  return senses(en).flat().find(raw=>{const g=normEn(raw);return g&&(
+    lev(v,g)<=tol(g.length)||(v.length>=4&&(' '+g+' ').includes(' '+v+' '))||g.split(' ').some(x=>x.length>=5&&lev(v,x)<=tol(x.length)&&g.split(' ').length<=2))})||null;
+}
+function override(){
+  if(Q.overridden)return;Q.overridden=true;
+  if(!Q.retry){G.bad--;G.ok++;G.mist=G.mist.filter(x=>x!==Q)}
+  G.retry=G.retry.filter(r=>r.p!==Q.p);
+  if(G.untilRight)G.cleared++;count(Q.retry);saveRun();
+  $('fbox').className='fb ok';$('fbox').innerHTML='Counted as correct. All meanings:'+meaningsHtml(Q.w.en,null);
+  $('ans').classList.replace('bad','ok');$('nextBtn').focus();
+}
+function showPatterns(){
+  const el=$('patList');
+  if(el.innerHTML){el.innerHTML='';$('patBtn').textContent='Show the patterns';return}
+  $('patBtn').textContent=isExc()?'Hide the exceptions':'Hide the patterns';
+  const pool=poolFor();
+  if(isExc()){
+    const ws=W.filter(w=>w.xc&&w.pos===ppos()).sort((a,b)=>a.rank-b.rank),key=w=>KEYC(w).map(i=>w.f[i][0]).filter(Boolean).map(x=>esc(accent(x))).join(', ');
+    el.innerHTML=`<p class="note">The common ${ppos()==='v'?'verbs':'nouns'} that none of the ${PAT.length} patterns covers, sorted into families by what makes them different. Open a word to see its table.</p>`+
+      XF.map(f=>{const m=ws.filter(w=>w.xc.fam===f.i);if(!m.length)return '';
+        return `<details class="patd"><summary><b>${esc(f.t)}</b> <span class="note">· ${m.length}</span></summary><p class="note">${esc(f.n)}</p>`+
+          m.map(w=>`<details class="patd"><summary>${esc(accent(w.lemma))} <span class="note">· ${key(w)}</span></summary>${paradigm(w,i=>({cls:((w.xc.mask>>i&1)?'hl':'')+(w.f[i].length?'':' na'),html:formsText(w,i)}))}</details>`).join('')+'</details>'}).join('');
+    return;
+  }
+  el.innerHTML=(ppos()==='v'?`<p class="note">Each pattern is a set of endings and stress moves in the present, past and imperative; a consonant change at the end of the stem (пишу́ / писа́ть, люблю́ / люби́ть) is part of the stem. The code is Zaliznyak's verb index: type 1–16 (by the infinitive and the present stem), ° stem change, * fleeting vowel, stress scheme a, b, c (present) / a, b, c, c′, c″ (past); «особ.» marks the irregular verbs. The number is how many of the 1000 commonest verbs follow it. <a href="zaliznyak_verbs.html" target="_blank" rel="noopener">The full Zaliznyak verb table</a> sorts all 1000 into their slots.</p>`
+    :`<p class="note">Each pattern is a set of endings and stress moves. The code is Zaliznyak's index: gender (м/ж/с), stem type 1–8, * fleeting vowel, ° stem change, stress scheme a–f, ① ② unusual nominative / genitive plural. The number is how many of the 1000 commonest nouns follow it. <a href="zaliznyak.html" target="_blank" rel="noopener">The full Zaliznyak table</a> sorts all 1000 into their slots.</p>`)+
+    PAT.slice(0,npatN()).map(x=>{const m=x.m,ex=pool.filter(w=>w.pt===x.i).slice(0,8);
+      return `<details class="patd"><summary><b>${esc(patName(x))}</b> <span class="note">· ${KEYC(m).map(i=>esc(accent(m.f[i][0]||''))).join(', ')} · ${x.n}</span></summary>
+        ${paradigm(m,i=>({cls:m.f[i].length?'':' na',html:formsText(m,i)}))}${ex.length?`<p class="note">Also: ${ex.map(w=>esc(accent(w.lemma))).join(', ')}</p>`:''}</details>`}).join('');
+}
+function showGloss(){
+  const p=poolFor(),el=$('gloss');
+  if(el.innerHTML){el.innerHTML='';$('glossBtn').textContent='Show the word list';return}
+  $('glossBtn').textContent='Hide the word list';
+  el.innerHTML=BANDS.map((b,i)=>{const ws=p.filter(w=>bandOf(w.rank)===i);return ws.length?`<h4>${b[2]} · ${ws.length}</h4><div class="scroll"><table class="pt gl"><tbody>${ws.map(w=>`<tr><td>${esc(accent(w.lemma))}</td><td class="rank">${rankTxt(w)}</td><td class="note">${POS_RU[w.pos]}</td><td>${esc(enPlain(w.en))}</td></tr>`).join('')}</tbody></table></div>`:''}).join('');
+}
+function checkGrid(){
+  if(Q.done)return;Q.done=true;
+  const sel=new Set([...document.querySelectorAll('[data-cell][aria-pressed=true]')].map(b=>+b.dataset.cell));
+  const ok=sel.size===Q.correct.size&&[...sel].every(i=>Q.correct.has(i));mark(ok);
+  const w=Q.w;
+  const grid=paradigm(w,i=>{const c=Q.correct.has(i),s=sel.has(i);return {cls:(c&&s?'hit':c?'miss':s?'wrong':'')+(w.f[i].length?'':' na'),html:formsText(w,i)}},true);
+  $('q').querySelector('.next').remove();
+  $('q').querySelector('div[style]').innerHTML=grid;
+  const n=Q.correct.size;
+  $('after').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?'Correct':'Not quite'}: ${n} matching form${n>1?'s':''}. <span class="note">Green = right, orange = missed, red = wrong.</span></div>`;
+  Q.steps=[];addAspStep();runSteps();
+}
+function finish(){
+  G.over=true;dropRun(mode);
+  const tot=G.ok+G.bad,st=G.sOk+G.sBad;
+  $('sum').innerHTML=`<div><b>${tot?Math.round(100*G.ok/tot):0}%</b>${G.ok} of ${tot} right first time</div>`+(st&&mode!=='stress'?`<div><b>${Math.round(100*G.sOk/st)}%</b>stress right on first tap (${G.sOk}/${st})</div>`:'')+(G.aOk+G.aBad?`<div><b>${Math.round(100*G.aOk/(G.aOk+G.aBad))}%</b>aspect right (${G.aOk}/${G.aOk+G.aBad})</div>`:'')+(G.fOk+G.fBad?`<div><b>${Math.round(100*G.fOk/(G.fOk+G.fBad))}%</b>form named right (${G.fOk}/${G.fOk+G.fBad})</div>`:'')+(G.pOk+G.pBad?`<div><b>${Math.round(100*G.pOk/(G.pOk+G.pBad))}%</b>other-aspect verb right (${G.pOk}/${G.pOk+G.pBad})</div>`:'');
+  const m=G.mist;
+  $('mistH').hidden=$('retryMist').hidden=!m.length;
+  $('mist').innerHTML=m.map(q=>{const w=q.w,t=q.p.T;let d;
+    if(t==='identify')d=`${esc(accent(q.p.v))} (${esc(w.lemma)}) = ${[...q.correct].map(i=>esc(slotLabel(w,i)[0])).join('; ')}`;
+    else if(t==='stress')d=`${esc(accent(q.stressOnly[0]))}: ${esc(plain(w.lemma))}, ${esc(slotLabel(w,q.p.slot)[0])}`;
+    else if(t==='produce')d=`${esc(accent(w.lemma))}, ${esc(slotLabel(w,q.p.slot)[0])} → <b>${q.answerText.map(x=>esc(accent(x))).join(' / ')}</b>`;
+    else if(t==='xwhich')d=`${esc(accent(w.lemma))} → <b>${esc(q.answerText[0])}</b>`;
+    else if(t==='xform')d=`${esc(accent(w.lemma))}, ${esc(slotLabel(w,q.p.slot)[0])} → <b>${q.answerText.map(x=>esc(accent(x))).join(' / ')}</b> <span class="note">· ${esc(XF[w.xc.fam].t)}</span>`;
+    else if(t==='pall')d=`${esc(accent(w.lemma))}`+(q.missCells?`: ${q.missCells.map(i=>`${esc(slotLabel(w,i)[0])} <b>${formsText(w,i)}</b>`).join('; ')}`:'');
+    else if(t==='pwhich')d=`${esc(accent(w.lemma))} → <b>${esc(q.answerText[0])}</b>`;
+    else if(t==='panalog')d=`${esc(accent(w.lemma))}, ${esc(slotLabel(w,q.p.slot)[0])} (like ${esc(accent(PAT[w.pt].m.lemma))}) → <b>${q.answerText.map(x=>esc(accent(x))).join(' / ')}</b>`;
+    else if(t==='lemma')d=`${esc(accent(q.p.v))} → <b>${q.answerText.map(x=>esc(accent(x))).join(' / ')}</b>`;
+    else d=`${esc(accent(w.lemma))}: ${q.answerText.map(x=>esc(q.raw?enPlain(x):accent(x))).join(' / ')}`+(t==='vocab'&&!q.raw?` (${esc(enPlain(w.en))})`:'');
+    if(t==='sent'&&q.sen)d=`${esc(q.sen.slice(0,q.ex.start))}<b>${esc(q.tok)}</b>${esc(q.sen.slice(q.ex.start+q.tok.length))} <span class="note">(${esc(accent(w.lemma))}${q.cells.length===1?', '+esc(slotLabel(w,q.cells[0])[0]):''})</span>`;
+    if(q.ptnMiss)d+=` <span class="note">· other aspect: ${w.partner.map(x=>esc(accent(x))).join(' / ')}</span>`;
+    if(q.aspMiss)d+=` <span class="note">· ${esc(plain(w.lemma))} is ${aspName(w)}</span>`;
+    return `<div>${d} <span class="rank">${rankTxt(w)}</span></div>`}).join('');
+  G.lastMist=m.map(q=>q.p);
+  show('done');
+}
+
+/* ---------- saved runs ----------
+   One unfinished run per game, kept in this browser's storage after every answer.
+   It stays until the run ends ("End run" or the last word) or "Start over". */
+const RK=m=>'rft.run.'+m;
+let WI=null;const wi=w=>(WI=WI||new Map(W.map((x,i)=>[x,i]))).get(w);
+const enc=p=>[wi(p.w),p.T,p.slot??null,p.v??null];
+const decI=a=>{const w=W[a[0]];return a[2]==null?{w,T:a[1]}:{w,T:a[1],slot:a[2],v:a[3]}};
+function saveRun(){
+  if(!G||G.over)return;
+  const r={v:1,n:W.length,mode,at:Date.now(),s:JSON.parse(JSON.stringify(S)),
+    pool:G.fixed?null:G.pool.map(w=>wi(w).toString(36)).join(','),fixed:G.fixed&&G.fixed.map(enc),
+    asked:G.asked,len:G.len===Infinity?null:G.len,untilRight:G.untilRight,cleared:G.cleared,
+    ok:G.ok,bad:G.bad,sOk:G.sOk,sBad:G.sBad,aOk:G.aOk,aBad:G.aBad,pOk:G.pOk,pBad:G.pBad,fOk:G.fOk,fBad:G.fBad,
+    retry:G.retry.map(x=>[enc(x.p),x.due]),mist:G.mist.map(q=>[enc(q.p),q.aspMiss?1:0,q.ptnMiss?1:0]),
+    cur:Q&&!Q.marked&&!Q.overridden?[enc(Q.p),Q.retry?1:0]:null};
+  try{localStorage.setItem(RK(mode),JSON.stringify(r))}catch(e){}
+}
+function loadRun(m){try{const r=JSON.parse(localStorage.getItem(RK(m))||'null');return r&&r.v===1&&r.n===W.length?r:null}catch(e){return null}}
+function dropRun(m){try{localStorage.removeItem(RK(m))}catch(e){}}
+function runNote(r){return r.untilRight?`${(r.len-r.cleared).toLocaleString('ru')} осталось`:r.len?`${r.asked} из ${r.len}`:`${r.asked} пройдено`}
+function resumeRun(m){
+  const r=loadRun(m);if(!r)return false;
+  mode=m;S.lastMode=m;Object.assign(S,r.s);save();
+  const fixed=r.fixed&&r.fixed.map(decI);
+  const back=a=>{const p=decI(a);T=p.T;const q=build(p);return q};
+  G={pool:r.pool?r.pool.split(',').map(x=>W[parseInt(x,36)]):poolFor(),asked:r.asked,len:r.len??Infinity,fixed,
+    retry:r.retry.map(([a,due])=>({p:decI(a),due})),ok:r.ok,bad:r.bad,sOk:r.sOk,sBad:r.sBad,aOk:r.aOk,aBad:r.aBad,pOk:r.pOk||0,pBad:r.pBad||0,fOk:r.fOk||0,fBad:r.fBad||0,
+    mist:r.mist.map(([a,am,pm])=>{const q=back(a);q.p=q.p||decI(a);q.aspMiss=!!am;q.ptnMiss=!!pm;return q}),untilRight:r.untilRight,cleared:r.cleared,
+    cur:r.cur?{p:decI(r.cur[0]),retry:!!r.cur[1]}:null};
+  Q=null;$('gTitle').textContent=MODES.find(x=>x.id===mode).name;
+  show('game');next();return true;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-fn]');if(c){onChip(c.dataset.fn);return}
+  const rs=e.target.closest('[data-resume]');if(rs){if(!resumeRun(rs.dataset.resume)){mode=rs.dataset.resume;renderSetup();show('setup')}return}
+  const m=e.target.closest('[data-mode]');if(m){mode=m.dataset.mode;S.lastMode=mode;save();renderSetup();show('setup');return}
+  const a=e.target.closest('[data-asp]');if(a){answerAsp(a.dataset.asp);return}
+  const fb=e.target.closest('[data-fopt]');if(fb){answerForm(+fb.dataset.fopt);return}
+  const pb=e.target.closest('[data-ptn]');if(pb){answerPtn(+pb.dataset.ptn);return}
+  const o=e.target.closest('[data-opt]');if(o){answerChoice(+o.dataset.opt);return}
+  const g=e.target.closest('[data-cell]');if(g&&!Q.done){g.setAttribute('aria-pressed',g.getAttribute('aria-pressed')!=='true');return}
+  if(e.target.id==='check')checkGrid();
+  if(e.target.id==='glossBtn')showGloss();
+  if(e.target.id==='patBtn')showPatterns();
+  if(e.target.id==='hintBtn')showHint();
+  if(e.target.id==='override')override();
+  if(e.target.id==='nextBtn')next();
+});
+document.addEventListener('input',e=>{if(e.target.id==='patSearch')renderPatHits()});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='typ')answerTyped();if(e.target.id==='ptnTyp')answerPtn(0,$('ptnAns').value)});
+document.addEventListener('change',e=>{
+  if(e.target.id==='from'||e.target.id==='to'){S[e.target.id]=Math.min(MAXRANK,Math.max(1,+e.target.value||1));if(S.to<S.from)S.to=S.from;save();renderHome()}
+  if(e.target.id==='bookSel'){S.book=e.target.value;S.chap=0;save();renderSetup()}
+  if(e.target.id==='showEn'){S.showEn=e.target.checked;save()}
+  if(e.target.id==='stressStep'){S.stressStep=e.target.checked;save()}
+  if(e.target.id==='aspStep'){S.aspStep=e.target.checked;save()}
+  if(e.target.id==='formStep'){S.formStep=e.target.checked;save()}
+  if(e.target.id==='ptnStep'){S.ptnStep=e.target.checked;save();renderSetup()}
+  if(e.target.id==='newOnly'){S.newOnly=e.target.checked;save();renderSetup()}
+});
+document.addEventListener('keydown',e=>{
+  if($('game').hidden||!Q)return;
+  if(e.key==='Enter'&&Q.ready&&e.target.tagName!=='BUTTON'){e.preventDefault();next();return}
+  if(e.key==='Enter'&&T==='identify'&&!Q.done&&e.target.tagName!=='BUTTON'){e.preventDefault();checkGrid();return}
+  if(Q.fOpen&&/^[1-4]$/.test(e.key)&&+e.key<=Q.fOpts.length){answerForm(+e.key-1);return}
+  if(Q.ptnOpen&&Q.pOpts&&/^[1-4]$/.test(e.key)&&+e.key<=Q.pOpts.length){answerPtn(+e.key-1);return}
+  if(Q.aspOpen&&/^[12]$/.test(e.key)){answerAsp(e.key==='1'?'i':'p');return}
+  if(Q.options&&!Q.done&&/^[1-4]$/.test(e.key)&&+e.key<=Q.options.length)answerChoice(+e.key-1);
+});
+$('back1').onclick=()=>{renderHome();show('home')};
+$('start').onclick=()=>{dropRun(mode);startGame()};
+$('quit').onclick=()=>finish();
+$('pause').onclick=()=>{saveRun();renderHome();show('home')};
+$('resume').onclick=()=>resumeRun(mode);
+$('again').onclick=()=>startGame();
+$('retryMist').onclick=()=>startGame(shuffle(G.lastMist));
+$('home2').onclick=()=>{renderHome();show('home')};
+
+/* settings survive a page reload where the host supports it; nothing else is stored */
+document.addEventListener('toggle',e=>{const d=e.target;
+  if(d.id==='wordsSec'){S.wOpen=d.open;save()}
+  else if(d.id==='focSec'){S.focOpen=d.open;save()}
+  else if(d.id==='sFromSec'){S.sFromOpen=d.open;save()}
+  else if(d.dataset&&d.dataset.pg){S.patOpen=S.patOpen||{};S.patOpen[d.dataset.pg]=d.open;save()}
+  else if(d.classList&&d.classList.contains('auth')){S.openA=S.openA||{};S.openA[d.dataset.a]=d.open;save()}},true);
+/* Settings are kept only on this device: in the browser's storage, and in the reload snapshot. */
+const LS='rft.settings';
+function applySaved(o){if(o&&o.pos)Object.assign(S,o)}
+function save(){
+  window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)));
+  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+}
+function boot(d){
+  let ok=false;
+  try{const l=JSON.parse(localStorage.getItem(LS)||'null');if(l){applySaved(l.s||l);ok=true}}catch(e){}
+  if(d&&d.pos)applySaved(d);
+  try{localStorage.setItem(LS+'.test','1');localStorage.removeItem(LS+'.test')}catch(e){ok=null}
+  $('sync').textContent=ok===null?'This browser does not allow saving, so choices reset when the page closes.':'Your choices are saved on this device only.';
+  renderHome();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

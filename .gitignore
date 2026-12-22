@@ -1,0 +1,8 @@
+# source data: large, and fetched again by the scripts (see README)
+raw/
+# built single-file version (python make_single.py .)
+russian-trainer.html
+# report on a copyrighted novel's words; local only
+missing_words.html
+__pycache__/
+*.pyc
